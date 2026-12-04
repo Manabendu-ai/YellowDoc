@@ -1,6 +1,4 @@
 from langchain_groq import ChatGroq
-from langchain.agents import create_agent
-from langchain.agents.structured_output import ToolStrategy
 from groq import BadRequestError
 import os
 import threading
@@ -19,35 +17,33 @@ if _groq_key:
     os.environ["GROQ_API_KEY"] = _groq_key
 
 
-_agent = None
-_agent_lock = threading.Lock()
+_structured_model = None
+_model_lock = threading.Lock()
 
 
-def get_agent():
-    """The one structuring agent for this process.
+def get_structured_model():
+    """Return one schema-constrained structuring model for this process.
 
-    Built per request before, which meant a new ChatGroq client and a new agent
-    graph on every upload. Cheaper than the Docling converter, but it is the same
-    mistake and it compounds the same way.
+    Strict JSON Schema avoids tool-call selection and constrains the response
+    to the workbook shape expected by the Excel generator.
     """
-    global _agent
-    if _agent is not None:
-        return _agent
-    with _agent_lock:
-        if _agent is None:
+    global _structured_model
+    if _structured_model is not None:
+        return _structured_model
+    with _model_lock:
+        if _structured_model is None:
             if not os.getenv("GROQ_API_KEY"):
                 raise RuntimeError(
                     "GROQ_API_KEY is not set; the structuring step cannot run."
                 )
             model = ChatGroq(model="openai/gpt-oss-120b", temperature=0)
-            _agent = create_agent(
-                model=model,
-                tools=[],
-                system_prompt=message,
-                response_format=ToolStrategy(JsonFormatResponse),
+            _structured_model = model.with_structured_output(
+                JsonFormatResponse,
+                method="json_schema",
+                strict=True,
             )
-            print("[INFO] LLM agent built (first use)")
-        return _agent
+            print("[INFO] Strict JSON Schema model built (first use)")
+        return _structured_model
 
 
 class ModelEngine:
@@ -56,11 +52,11 @@ class ModelEngine:
         self.response = None
 
     @property
-    def agent(self):
-        return get_agent()
+    def structured_model(self):
+        return get_structured_model()
 
     def run(self, markdown : str)->JsonFormatResponse:
-        """Invoke the agent, retrying transient Groq JSON-validation failures.
+        """Invoke the structured model, retrying transient Groq JSON failures.
 
         Groq structured output intermittently returns an empty generation
         ('json_validate_failed' with empty failed_generation). A short retry
@@ -71,19 +67,15 @@ class ModelEngine:
 
         for attempt in range(1, max_attempts + 1):
             try:
-                result = self.agent.invoke(
-                    {
-                        "messages" : [
-                            {
-                                "role" : "user",
-                                "content" : markdown
-                            }
-                        ]
-                    }
+                response = self.structured_model.invoke(
+                    [
+                        ("system", message),
+                        ("human", markdown),
+                    ]
                 )
-                self.response = result.get("structured_response")
-                if self.response is None:
+                if response is None:
                     raise ValueError("Model returned an empty structured response.")
+                self.response = JsonFormatResponse.model_validate(response)
                 return self.response
 
             except (BadRequestError, ValueError, KeyError) as e:
