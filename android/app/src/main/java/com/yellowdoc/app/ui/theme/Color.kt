@@ -2,23 +2,17 @@ package com.yellowdoc.app.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-// Base surfaces — near-black with a subtle green cast.
-val InkBackground = Color(0xFF0B0F0E)
-val InkSurface = Color(0xFF121715)
-val InkSurfaceHigh = Color(0xFF1A211D)
-val InkOutline = Color(0xFF26302B)
+val CreamBackground = Color(0xFFFFF8F1)
+val CreamSurface = Color(0xFFFFFEFC)
+val RoseSurface = Color(0xFFF6ECEF)
+val WarmOutline = Color(0xFFE7D8D5)
 
-// Brand accent — emerald mint.
-val MintPrimary = Color(0xFF34D399)
-val MintBright = Color(0xFF6EE7B7)
-val MintContainer = Color(0xFF10342A)
-val OnMint = Color(0xFF05271B)
-val OnMintContainer = Color(0xFFB9F4D9)
+val MagentaPrimary = Color(0xFFAD1457)
+val MagentaContainer = Color(0xFFF7DCE7)
+val MagentaOnContainer = Color(0xFF55102F)
+val PlumSecondary = Color(0xFF745263)
+val PlumContainer = Color(0xFFF0E1E7)
 
-// Text hierarchy.
-val TextPrimary = Color(0xFFEDF3F0)
-val TextSecondary = Color(0xFF93A79C)
-
-// Semantic accents.
-val AmberAccent = Color(0xFFF5C044)
-val RedError = Color(0xFFF87171)
+val TextPrimary = Color(0xFF281D23)
+val TextSecondary = Color(0xFF6D5E65)
+val ErrorRed = Color(0xFFBA1A1A)

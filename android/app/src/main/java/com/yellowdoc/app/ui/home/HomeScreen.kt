@@ -1,6 +1,8 @@
 package com.yellowdoc.app.ui.home
 
 import android.net.Uri
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -14,20 +16,17 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.AutoAwesome
-import androidx.compose.material.icons.outlined.Bolt
-import androidx.compose.material.icons.outlined.Description
-import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.Forum
 import androidx.compose.material.icons.outlined.Settings
-import androidx.compose.material.icons.outlined.Storage
 import androidx.compose.material.icons.outlined.TableChart
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -36,12 +35,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.yellowdoc.app.R
 import com.yellowdoc.app.core.AppContainer
-import com.yellowdoc.app.ui.components.ActionCard
-import com.yellowdoc.app.ui.components.LmCard
+import com.yellowdoc.app.ui.components.PrimaryButton
 import com.yellowdoc.app.ui.components.SectionLabel
 import com.yellowdoc.app.ui.settings.ServerSettingsSheet
 
@@ -55,9 +56,7 @@ fun HomeScreen(
     val baseUrl by container.config.baseUrl.collectAsStateWithLifecycle()
     val host = remember(baseUrl) { Uri.parse(baseUrl).host ?: baseUrl }
 
-    Scaffold(
-        containerColor = MaterialTheme.colorScheme.background,
-    ) { padding ->
+    Scaffold(containerColor = MaterialTheme.colorScheme.background) { padding ->
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -65,36 +64,21 @@ fun HomeScreen(
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 20.dp),
         ) {
-            Spacer(Modifier.height(24.dp))
-
-            // ── Brand row ────────────────────────────────────────────
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(
-                    modifier = Modifier
-                        .size(44.dp)
-                        .background(MaterialTheme.colorScheme.primaryContainer, CircleShape),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Icon(
-                        imageVector = Icons.Outlined.Description,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                        modifier = Modifier.size(22.dp),
-                    )
-                }
-                Spacer(Modifier.size(12.dp))
-                Column {
-                    Text(
-                        text = "YellowDoc.ai",
-                        style = MaterialTheme.typography.titleLarge,
-                        color = MaterialTheme.colorScheme.onBackground,
-                    )
-                    Text(
-                        text = "Document intelligence",
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.padding(top = 12.dp),
+            ) {
+                Image(
+                    painter = painterResource(R.drawable.brand_mark),
+                    contentDescription = "YellowDoc logo",
+                    modifier = Modifier.size(42.dp),
+                )
+                Spacer(Modifier.size(10.dp))
+                Text(
+                    text = "YellowDoc.ai",
+                    style = MaterialTheme.typography.titleLarge,
+                    color = MaterialTheme.colorScheme.onBackground,
+                )
                 Spacer(Modifier.weight(1f))
                 IconButton(onClick = { showSettings = true }) {
                     Icon(
@@ -105,102 +89,109 @@ fun HomeScreen(
                 }
             }
 
-            Spacer(Modifier.height(40.dp))
+            Spacer(Modifier.height(20.dp))
 
-            // ── Hero ─────────────────────────────────────────────────
-            SectionLabel(text = "Overview")
-            Spacer(Modifier.height(10.dp))
-            Text(
-                text = "Turn financial documents into structured intelligence.",
-                style = MaterialTheme.typography.displaySmall,
-                color = MaterialTheme.colorScheme.onBackground,
-            )
-            Spacer(Modifier.height(12.dp))
-            Text(
-                text = "Upload invoices, receipts and tax papers — get clean Excel workbooks back, or ask the AI anything about them.",
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-
-            Spacer(Modifier.height(32.dp))
-
-            // ── Actions ──────────────────────────────────────────────
-            ActionCard(
-                icon = Icons.Outlined.TableChart,
-                title = "Convert to Excel",
-                subtitle = "PDF → structured workbook in one tap.",
-                onClick = onOpenConvert,
+            Surface(
+                shape = RoundedCornerShape(28.dp),
+                color = MaterialTheme.colorScheme.primaryContainer,
                 modifier = Modifier.fillMaxWidth(),
-            )
-            Spacer(Modifier.height(14.dp))
-            ActionCard(
-                icon = Icons.Outlined.Forum,
-                title = "Ask your documents",
-                subtitle = "Instant answers from the RAG index.",
-                onClick = onOpenChat,
-                modifier = Modifier.fillMaxWidth(),
-            )
-
-            Spacer(Modifier.height(36.dp))
-
-            // ── Pipeline (editorial numbered rows) ───────────────────
-            SectionLabel(text = "Pipeline")
-            Spacer(Modifier.height(6.dp))
-            PipelineRow(index = "01", icon = Icons.Outlined.AutoAwesome, label = "Docling OCR parsing")
-            PipelineRow(index = "02", icon = Icons.Outlined.Bolt, label = "Groq-powered structuring")
-            PipelineRow(index = "03", icon = Icons.Outlined.Storage, label = "FAISS retrieval & answers")
-
-            Spacer(Modifier.height(28.dp))
-
-            // ── Server status ────────────────────────────────────────
-            LmCard(modifier = Modifier.fillMaxWidth()) {
+            ) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 16.dp, vertical = 14.dp),
+                    modifier = Modifier.padding(start = 20.dp, top = 20.dp, bottom = 20.dp, end = 12.dp),
                 ) {
-                    Box(
-                        modifier = Modifier.size(8.dp),
+                    Column(
+                        verticalArrangement = Arrangement.Center,
+                        modifier = Modifier.weight(1f),
                     ) {
-                        // Soft glow behind the status dot.
-                        Box(
-                            modifier = Modifier
-                                .size(8.dp)
-                                .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.25f), CircleShape),
+                        SectionLabel(
+                            text = "DOCUMENT STUDIO",
+                            modifier = Modifier,
                         )
-                        Box(
-                            modifier = Modifier
-                                .size(8.dp)
-                                .background(MaterialTheme.colorScheme.primary, CircleShape),
-                        )
-                    }
-                    Spacer(Modifier.size(10.dp))
-                    Column(modifier = Modifier.weight(1f)) {
+                        Spacer(Modifier.height(8.dp))
                         Text(
-                            text = "Connected to",
-                            style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            text = "Your docs,\nin focus.",
+                            style = MaterialTheme.typography.headlineMedium,
+                            color = MaterialTheme.colorScheme.onPrimaryContainer,
                         )
+                        Spacer(Modifier.height(6.dp))
                         Text(
-                            text = host,
-                            style = MaterialTheme.typography.labelLarge,
-                            color = MaterialTheme.colorScheme.onSurface,
-                            maxLines = 1,
+                            text = "PDF to Excel, without the busywork.",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.82f),
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                        Spacer(Modifier.height(14.dp))
+                        PrimaryButton(
+                            text = "Convert a PDF",
+                            onClick = onOpenConvert,
                         )
                     }
-                    IconButton(onClick = { showSettings = true }) {
-                        Icon(
-                            imageVector = Icons.Outlined.Edit,
-                            contentDescription = "Edit server address",
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.size(18.dp),
-                        )
-                    }
+                    Image(
+                        painter = painterResource(R.drawable.hero_documents),
+                        contentDescription = "Illustration of a financial document becoming a spreadsheet",
+                        modifier = Modifier.size(width = 142.dp, height = 172.dp),
+                    )
                 }
             }
 
-            Spacer(Modifier.height(32.dp))
+            Spacer(Modifier.height(22.dp))
+
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                HomeActionCard(
+                    title = "Ask your docs",
+                    subtitle = "Get a quick answer",
+                    icon = Icons.Outlined.Forum,
+                    onClick = onOpenChat,
+                    modifier = Modifier.weight(1f),
+                )
+                HomeActionCard(
+                    title = "PDF to Excel",
+                    subtitle = "Create a workbook",
+                    icon = Icons.Outlined.TableChart,
+                    onClick = onOpenConvert,
+                    modifier = Modifier.weight(1f),
+                )
+            }
+
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 20.dp, bottom = 24.dp)
+                    .clip(RoundedCornerShape(18.dp))
+                    .background(MaterialTheme.colorScheme.surface)
+                    .padding(horizontal = 14.dp, vertical = 12.dp),
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(9.dp)
+                        .background(MaterialTheme.colorScheme.primary, CircleShape),
+                )
+                Spacer(Modifier.size(10.dp))
+                Column {
+                    Text(
+                        text = "Backend",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    Text(
+                        text = host,
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        maxLines = 1,
+                    )
+                }
+                Spacer(Modifier.weight(1f))
+                IconButton(onClick = { showSettings = true }) {
+                    Icon(
+                        imageVector = Icons.Outlined.Settings,
+                        contentDescription = "Edit server address",
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
         }
     }
 
@@ -213,32 +204,49 @@ fun HomeScreen(
 }
 
 @Composable
-private fun PipelineRow(index: String, icon: androidx.compose.ui.graphics.vector.ImageVector, label: String) {
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(vertical = 10.dp),
+private fun HomeActionCard(
+    title: String,
+    subtitle: String,
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Surface(
+        onClick = onClick,
+        shape = RoundedCornerShape(22.dp),
+        color = MaterialTheme.colorScheme.surface,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        modifier = modifier,
     ) {
-        Text(
-            text = index,
-            style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.primary,
-        )
-        Spacer(Modifier.size(14.dp))
-        Icon(
-            imageVector = icon,
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.size(18.dp),
-        )
-        Spacer(Modifier.size(14.dp))
-        Text(
-            text = label,
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurface,
-            textAlign = TextAlign.Start,
-            modifier = Modifier.weight(1f),
-        )
+        Column(
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+            modifier = Modifier.padding(16.dp),
+        ) {
+            Box(
+                contentAlignment = Alignment.Center,
+                modifier = Modifier
+                    .size(42.dp)
+                    .background(MaterialTheme.colorScheme.surfaceVariant, CircleShape),
+            ) {
+                Icon(
+                    imageVector = icon,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(21.dp),
+                )
+            }
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+                Text(
+                    text = subtitle,
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
     }
 }

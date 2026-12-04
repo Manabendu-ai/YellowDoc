@@ -2,7 +2,7 @@
 
 A native Android client for the YellowDoc.ai FastAPI backend, built with **Kotlin + Jetpack Compose (Material 3)**.
 
-Premium dark fintech design: near-black surfaces, emerald accent, Space Grotesk display type and Manrope body type, hairline-bordered cards, animated progress states and chat bubbles.
+Light Material 3 design with warm cream surfaces, magenta accents, custom document illustrations, a native splash screen, and concise task-focused screens.
 
 ## Features
 
@@ -54,7 +54,7 @@ cd android
 
 ## Connecting to the backend
 
-The app ships with `http://172.20.7.18:8000/` as the default base URL — that's the Android-emulator alias for your machine's `localhost`.
+The app ships with `http://10.0.2.2:8000/` as the default base URL — Android Emulator's alias for your computer's `localhost`.
 
 - **Emulator:** just start your backend on port 8000 and launch the app.
 - **Physical device:** open the ⚙ settings sheet on the Home screen and enter your computer's LAN address, e.g. `http://192.168.1.20:8000`. Make sure the phone and computer share the same Wi-Fi network and that uvicorn listens on all interfaces:
