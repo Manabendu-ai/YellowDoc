@@ -15,6 +15,28 @@ YellowDoc.ai automates the extraction, structuring, and analysis of complex fina
 
 ---
 
+## Application Showcase
+
+Screens from the Android app:
+
+<table>
+  <tr>
+    <td align="center"><strong>Home dashboard</strong><br><img src="android/screenshots/home-dashboard.png" alt="YellowDoc Android home dashboard" width="220"></td>
+    <td align="center"><strong>Home & settings</strong><br><img src="android/screenshots/home-settings.png" alt="YellowDoc Android home screen and server settings" width="220"></td>
+    <td align="center"><strong>Choose a PDF</strong><br><img src="android/screenshots/pdf-picker.png" alt="PDF selection screen" width="220"></td>
+  </tr>
+  <tr>
+    <td align="center"><strong>Processing</strong><br><img src="android/screenshots/processing.png" alt="Document conversion in progress" width="220"></td>
+    <td align="center"><strong>Workbook ready</strong><br><img src="android/screenshots/workbook-ready.png" alt="Generated workbook ready to download" width="220"></td>
+    <td align="center"><strong>Ask your documents</strong><br><img src="android/screenshots/chat-answer.png" alt="Document question and answer screen" width="220"></td>
+  </tr>
+  <tr>
+    <td colspan="3" align="center"><strong>Answer details</strong><br><img src="android/screenshots/chat-details.png" alt="Expanded answer details and extracted totals" width="220"></td>
+  </tr>
+</table>
+
+---
+
 ## Architecture Overview
 
 YellowDoc.ai operates on a dual-interface architecture backed by a high-performance FastAPI microservice layer, intelligent layout parser, and document vector database.
@@ -283,14 +305,6 @@ Access the Web UI in your browser at `http://localhost:8501`.
 2. Sync Gradle dependencies.
 3. Build and launch the `app` target on an Android Emulator or physical device (Android 8.0+ / API level 26+).
 4. Configure the server URL inside the app settings to point to your FastAPI host address (e.g., `http://10.0.2.2:8000` for Android Emulator or `http://<LAN_IP>:8000` for physical devices).
-
----
-
-## Application Showcase
-
-The following interfaces illustrate the YellowDoc.ai platform capabilities:
-
-### Comming soon...
 
 ---
 
