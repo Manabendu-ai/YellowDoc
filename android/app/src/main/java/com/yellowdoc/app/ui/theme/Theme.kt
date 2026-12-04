@@ -3,27 +3,29 @@ package com.yellowdoc.app.ui.theme
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
-import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 
-private val YellowDocColors = darkColorScheme(
-    primary = MintPrimary,
-    onPrimary = OnMint,
-    primaryContainer = MintContainer,
-    onPrimaryContainer = OnMintContainer,
-    secondary = AmberAccent,
-    onSecondary = Color(0xFF2A2005),
-    background = InkBackground,
+private val YellowDocColors = lightColorScheme(
+    primary = MagentaPrimary,
+    onPrimary = Color.White,
+    primaryContainer = MagentaContainer,
+    onPrimaryContainer = MagentaOnContainer,
+    secondary = PlumSecondary,
+    onSecondary = Color.White,
+    secondaryContainer = PlumContainer,
+    onSecondaryContainer = MagentaOnContainer,
+    background = CreamBackground,
     onBackground = TextPrimary,
-    surface = InkSurface,
+    surface = CreamSurface,
     onSurface = TextPrimary,
-    surfaceVariant = InkSurfaceHigh,
+    surfaceVariant = RoseSurface,
     onSurfaceVariant = TextSecondary,
-    outline = InkOutline,
-    outlineVariant = InkOutline,
-    error = RedError,
+    outline = WarmOutline,
+    outlineVariant = WarmOutline,
+    error = ErrorRed,
 )
 
 private val YellowDocShapes = Shapes(
@@ -34,10 +36,6 @@ private val YellowDocShapes = Shapes(
     extraLarge = RoundedCornerShape(28.dp),
 )
 
-/**
- * The app is intentionally always-dark: a premium fintech look with an
- * emerald accent on near-black surfaces.
- */
 @Composable
 fun YellowDocTheme(content: @Composable () -> Unit) {
     MaterialTheme(

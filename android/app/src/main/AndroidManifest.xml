@@ -10,7 +10,7 @@
         android:label="@string/app_name"
         android:supportsRtl="true"
         android:usesCleartextTraffic="true"
-        android:theme="@style/Theme.YellowDoc">
+        android:theme="@style/Theme.YellowDoc.Splash">
 
         <activity
             android:name=".MainActivity"

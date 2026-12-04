@@ -14,7 +14,6 @@ import kotlinx.coroutines.withContext
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.MultipartBody
 import okhttp3.RequestBody.Companion.toRequestBody
-import java.net.URLEncoder
 
 /**
  * Single entry point for all server communication.
@@ -70,7 +69,7 @@ class YellowRepository(private val config: AppConfig) {
     suspend fun downloadExcel(fileName: String, context: Context): Result<String> =
         withContext(Dispatchers.IO) {
             runCatching {
-                val encoded = URLEncoder.encode(fileName, "UTF-8")
+                val encoded = Uri.encode(fileName)
                 val url = "${config.currentBaseUrl}excel/download/$encoded"
                 val response = api().downloadFile(url)
                 if (!response.isSuccessful) {
