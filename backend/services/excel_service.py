@@ -22,12 +22,15 @@ from anyio import to_thread
 from ..docling_processing.markdown_extractor import MDExtractor
 from ..excel.excel_generator import ExcelGenerator
 from ..llm.llm_model import ModelEngine
+from .rag_service import RagService
+from .user_storage import UserStorage
 
 
 class ExcelService:
-    def __init__(self, file_path: str, excel_filename: str):
+    def __init__(self, file_path: str, excel_filename: str, storage: UserStorage):
         self.file_path = file_path
         self.excel_filename = excel_filename
+        self.storage = storage
         self.extractor = MDExtractor()
         self.model = ModelEngine()
         self.excel_gen = ExcelGenerator()
@@ -36,7 +39,7 @@ class ExcelService:
 
     def markdown_generator(self) -> str:
         self.markdown = self.extractor.extract(self.file_path)
-        self.md_path = self.extractor.save("md_files/")
+        self.md_path = self.extractor.save(str(self.storage.markdown))
         return self.md_path
 
     def index_markdown(self) -> bool:
@@ -50,9 +53,10 @@ class ExcelService:
         if not self.md_path:
             return False
         try:
-            from .rag_service import RagService
-
-            result = RagService.index_document(self.md_path)
+            result = RagService(
+                markdown_dir=str(self.storage.markdown),
+                persist_dir=str(self.storage.vector_store),
+            ).index_document(self.md_path)
             self.indexed = True
             print(
                 f"[INFO] Indexed {os.path.basename(self.md_path)} "
@@ -67,13 +71,14 @@ class ExcelService:
         if not getattr(self, "markdown", None) or not self.markdown.strip():
             raise ValueError("The document contains no readable text to structure.")
         self.workbook_json = self.model.run(self.markdown)
-        self.json_path = self.model.save(self.excel_filename, "json_files/")
+        self.json_path = self.model.save(self.excel_filename, str(self.storage.json))
         return self.json_path
 
     def excel_generator(self) -> str:
         self.excel_path = self.excel_gen.save(
             workbook_json=self.workbook_json,
             filename=self.excel_filename,
+            persist_dir=str(self.storage.excel),
         )
         return self.excel_path
 
