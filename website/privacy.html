@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fff7ef">
+  <meta name="description" content="Privacy policy for the YellowDoc.ai Android application and its configured backend.">
+  <title>Privacy Policy — YellowDoc.ai</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html" aria-label="YellowDoc.ai home">
+        <span class="brand-mark" aria-hidden="true">Y</span>
+        <span>YellowDoc<span class="brand-dot">.ai</span></span>
+      </a>
+      <nav class="main-nav" aria-label="Main navigation">
+        <a href="index.html#features">Features</a>
+        <a href="privacy.html" aria-current="page">Privacy</a>
+        <a href="terms.html">Terms</a>
+      </nav>
+      <a class="header-link" href="https://github.com/Manabendu-ai" target="_blank" rel="noopener noreferrer">
+        Developer contact <span aria-hidden="true">↗</span>
+      </a>
+    </div>
+  </header>
+
+  <main id="main" class="container legal-layout">
+    <aside class="legal-aside">
+      <p class="eyebrow">YELLOWDOC.AI · ANDROID</p>
+      <h1>Privacy policy</h1>
+      <p class="legal-date">Last updated: December 8, 2026</p>
+      <div class="legal-callout">
+        <strong>Important</strong>
+        <p>The Android app connects to a backend address configured by you. The operator of that backend receives and controls the data sent to it.</p>
+      </div>
+      <nav class="legal-nav" aria-label="Policy navigation">
+        <a href="#scope">Scope</a>
+        <a href="#information">Information processed</a>
+        <a href="#google">Google sign-in</a>
+        <a href="#documents">Documents and AI services</a>
+        <a href="#storage">Storage and retention</a>
+        <a href="#security">Security</a>
+        <a href="#your-choices">Your choices</a>
+        <a href="#contact">Contact</a>
+      </nav>
+    </aside>
+
+    <article class="legal-content">
+      <p class="legal-lead">
+        This policy describes the YellowDoc.ai Android application and the
+        backend software in the current project. It explains what information
+        the software processes, where it is sent, and what the implementation
+        does—and does not—provide.
+      </p>
+
+      <section id="scope">
+        <h2>1. Scope and backend operator</h2>
+        <p>
+          YellowDoc for Android is a client for a separately running YellowDoc
+          FastAPI backend. The app lets you configure the backend URL; the
+          project does not define one central hosted backend. If you connect to
+          a server run by another person or organization, that operator's
+          privacy practices also apply. Contact that operator about its
+          infrastructure, backups, logs, retention, and deletion procedures.
+        </p>
+        <p>
+          This policy covers the app and backend behavior in the source project
+          linked from the <a href="https://github.com/Manabendu-ai/YellowDoc" target="_blank" rel="noopener noreferrer">YellowDoc repository</a>.
+          Deployment choices can change how information is stored or retained.
+        </p>
+      </section>
+
+      <section id="information">
+        <h2>2. Information processed</h2>
+        <ul>
+          <li><strong>Account details:</strong> name and email address. Email addresses are normalized when an account is created.</li>
+          <li><strong>Email sign-in credentials:</strong> the password is sent to the configured backend for authentication. The backend stores an Argon2 password hash rather than the plain-text password.</li>
+          <li><strong>Google account identifiers:</strong> when you choose Google sign-in, the backend receives an ID token and reads the Google subject identifier, name, email address, and verified-email status needed to create or link an account.</li>
+          <li><strong>Documents and derived content:</strong> PDFs you select for conversion, extracted Markdown text, structured JSON, generated Excel workbooks, and local search-index data.</li>
+          <li><strong>Questions and answers:</strong> questions you submit and the answer generated from retrieved document passages. The Android chat screen keeps its current conversation in app memory; the current backend code does not save chat history as an account record. Questions are sent as request parameters and may appear in server or proxy access logs, depending on how the backend is configured.</li>
+          <li><strong>App settings and session:</strong> the configured backend URL is saved in Android DataStore. The app's bearer access token is stored using Android EncryptedSharedPreferences with a Keystore-backed key. The token expires after 24 hours.</li>
+          <li><strong>Downloaded workbooks:</strong> on Android 10 and later, a workbook you download is saved in the device's public Downloads collection; on older Android versions it is saved in the app's external documents directory.</li>
+        </ul>
+      </section>
+
+      <section id="google">
+        <h2>3. Google sign-in and Google user data</h2>
+        <p>
+          If you select Google sign-in, Android Credential Manager requests a
+          Google ID token. The app sends that token to the backend URL you
+          configured so the backend can verify it for the configured OAuth Web
+          client ID. The backend uses the verified claims to authenticate you,
+          create or link your YellowDoc account, and return a YellowDoc session
+          token.
+        </p>
+        <p>
+          The backend account record can store your Google subject identifier
+          (<code>sub</code>), name, and email address. The raw Google ID token
+          is not stored in the account table. The app does not request access
+          to Gmail, Google Drive, Contacts, Calendar, or other Google account
+          content; it uses Google for identity sign-in only.
+        </p>
+        <p>
+          Google processes sign-in according to the
+          <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">Google Privacy Policy</a>.
+          You can instead use the app's email-and-password sign-in.
+        </p>
+      </section>
+
+      <section id="documents">
+        <h2>4. Documents, AI processing, and service providers</h2>
+        <p>
+          When you request conversion, the selected PDF is uploaded to the
+          configured backend. The backend extracts text and stores the PDF and
+          generated files in directories associated with your backend account.
+          It creates Markdown, structured JSON, and an Excel workbook; it also
+          builds a local search index so the document can be used in document
+          Q&amp;A.
+        </p>
+        <p>
+          The backend sends extracted document text to Groq's model API to
+          structure conversion data. For question answering, it sends your
+          question and retrieved document passages to Groq to generate a
+          response. Those passages may contain personal, financial, or
+          confidential information from your documents. Groq handles those
+          requests under its own terms and privacy practices; review them before
+          uploading sensitive material:
+          <a href="https://groq.com/privacy-policy/" target="_blank" rel="noopener noreferrer">Groq Privacy Policy</a>.
+        </p>
+        <p>
+          The backend creates document embeddings locally using the
+          SentenceTransformers <code>all-MiniLM-L6-v2</code> model and stores a
+          FAISS search index on the backend host. Model files may be downloaded
+          from Hugging Face when needed. The current code uses those files to
+          process text locally; it does not send document text to Hugging Face
+          for embedding.
+        </p>
+        <p>
+          Account records are stored in the MySQL database configured by the
+          backend operator. The backend operator also chooses where its files
+          and database are hosted. YellowDoc's source code does not establish
+          the hosting provider, storage region, or the provider's own backup
+          and logging policies.
+        </p>
+      </section>
+
+      <section id="sharing">
+        <h2>5. How information is shared</h2>
+        <p>Information is sent to services needed to provide the features you request:</p>
+        <ul>
+          <li><strong>Your configured backend:</strong> account credentials or Google ID token, account requests, PDFs, questions, and API responses.</li>
+          <li><strong>Google:</strong> identity sign-in and token verification.</li>
+          <li><strong>Groq:</strong> extracted document text for workbook structuring, and questions with retrieved document passages for answer generation.</li>
+          <li><strong>Backend hosting and database providers:</strong> data stored by the backend may be processed by the providers selected by its operator.</li>
+          <li><strong>GitHub Pages:</strong> this informational website may be hosted by GitHub. The static pages contain no forms, analytics scripts, or advertising code. GitHub may process technical request information under its <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener noreferrer">Privacy Statement</a>.</li>
+        </ul>
+        <p>
+          The app code does not intentionally send Google account identifiers
+          or the Google ID token to Groq. However, a document or question you
+          submit may itself contain information about you or another person.
+        </p>
+      </section>
+
+      <section id="storage">
+        <h2>6. Storage, retention, and deletion</h2>
+        <p>
+          The backend stores account records in its configured MySQL database.
+          Uploaded PDFs and derived Markdown, JSON, Excel, and FAISS files are
+          stored under a per-account directory on the backend host. The
+          current implementation does not define an automatic retention period
+          or provide an in-app account or document deletion feature. Files and
+          account records may remain until the backend operator removes them.
+          Server and proxy access-log retention, and any backups maintained by
+          an operator, follow that operator's practices.
+        </p>
+        <p>
+          Signing out clears the app's local session; it does not delete your
+          server-side account or documents. To request deletion, contact the
+          operator of the backend you use. If that is the YellowDoc project
+          maintainer, use the developer contact link below. Do not post
+          documents, passwords, Google tokens, or other private information in
+          public GitHub discussions.
+        </p>
+      </section>
+
+      <section id="security">
+        <h2>7. Security and network handling</h2>
+        <p>
+          The implementation hashes email-account passwords with Argon2,
+          requires a bearer token for protected document and query routes, and
+          configures the Android app to store its session token using
+          EncryptedSharedPreferences and a Keystore-backed key. Backend access
+          tokens expire after 24 hours.
+        </p>
+        <p>
+          Release Android builds disallow cleartext HTTP; debug builds allow
+          HTTP for local development. The backend operator is responsible for
+          configuring HTTPS and securing the server, database, backups, and
+          stored document files. The current code does not apply additional
+          application-level encryption to server-side document files.
+        </p>
+      </section>
+
+      <section id="your-choices">
+        <h2>8. Your choices</h2>
+        <ul>
+          <li>Use email/password instead of Google sign-in.</li>
+          <li>Choose which backend URL the app connects to.</li>
+          <li>Choose which PDF to upload and what questions to submit.</li>
+          <li>Sign out to clear the local app session. This does not erase server-side data.</li>
+          <li>Ask the backend operator about account access, correction, or deletion requests.</li>
+        </ul>
+        <p>
+          Only upload material you are authorized to process, and consider the
+          backend operator and Groq processing described above before submitting
+          confidential documents.
+        </p>
+      </section>
+
+      <section id="changes">
+        <h2>9. Changes to this policy</h2>
+        <p>
+          This policy may be updated when the app or its data practices change.
+          The date at the top indicates the latest revision. Continued use
+          after an update is subject to the revised policy.
+        </p>
+      </section>
+
+      <section id="contact">
+        <h2>10. Contact</h2>
+        <p>
+          For questions about the YellowDoc Android app, contact the developer
+          through the <a href="https://github.com/Manabendu-ai" target="_blank" rel="noopener noreferrer">Manabendu-ai GitHub profile</a>.
+          For data stored by a separately operated backend, contact that
+          backend's operator directly.
+        </p>
+      </section>
+
+      <div class="legal-end-links">
+        <a href="index.html">← YellowDoc home</a>
+        <a href="terms.html">Terms of service →</a>
+      </div>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-bottom">
+      <a href="index.html">YellowDoc.ai</a>
+      <span>Privacy policy · Updated December 8, 2026</span>
+      <a href="terms.html">Terms of service</a>
+    </div>
+  </footer>
+</body>
+</html>
