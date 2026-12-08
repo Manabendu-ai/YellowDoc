@@ -216,14 +216,30 @@ YellowDoc.ai/
 
 | Method | Endpoint | Description | Query / Body Parameters |
 |---|---|---|---|
-| POST | `/excel/generate` | Processes uploaded PDF document and generates an Excel spreadsheet | `file`: Multipart PDF upload<br>`excel_filename`: String |
-| GET | `/excel/download/{filename}` | Streams generated `.xlsx` workbook for download | `filename`: Path parameter |
+| POST | `/excel/generate` | Processes uploaded PDF document and generates an Excel spreadsheet | `file`: Multipart PDF upload<br>`excel_filename`: String<br>Bearer token |
+| GET | `/excel/download/{filename}` | Streams generated `.xlsx` workbook for download | `filename`: Path parameter<br>Bearer token |
 
 ### Retrieval & Query Operations
 
 | Method | Endpoint | Description | Query / Body Parameters |
 |---|---|---|---|
-| POST | `/query` | Executes RAG similarity search and generates structured answer | `query`: String |
+| POST | `/query` | Executes RAG similarity search and generates structured answer | `query`: String<br>Bearer token |
+| GET | `/query/documents` | Lists the authenticated user's indexed documents | Bearer token |
+| POST | `/query/reindex` | Rebuilds the authenticated user's document index | Bearer token |
+
+### Authentication
+
+| Method | Endpoint | Description |
+|---|---|---|
+| POST | `/auth/signup` | Create an email/password account |
+| POST | `/auth/login` | Exchange OAuth2 form credentials for a bearer token |
+| POST | `/auth/google` | Verify a Google ID token and sign in |
+| GET | `/auth/me` | Return the authenticated user's profile |
+
+All document, query, and download endpoints require the returned bearer token.
+Uploads, generated workbooks, and search indexes are stored in user-specific
+directories under `YELLOWDOC_USER_DATA_DIR`. Email passwords are stored as
+Argon2 hashes and are never returned by the API.
 
 ### Health Check
 
@@ -261,12 +277,17 @@ venv\Scripts\activate
 
 ### 3. Environment Configuration
 
-Create a `.env` file in the project root directory with the following variables:
+Copy `.env.example` to `.env` in the project root and set the database and Groq
+credentials. Generate a persistent JWT key with `openssl rand -hex 32`; the
+backend refuses to start without a key of at least 32 bytes.
 
-```env
-GROQ_API_KEY=your_groq_api_key_here
-DB_PASSWORD=your_mysql_database_password
-```
+For Google sign-in, create an Android OAuth client for package
+`com.yellowdoc.app` and its signing certificate, plus a Google OAuth Web client.
+Set the Web client ID as `GOOGLE_CLIENT_ID` in `.env`, and add
+`YELLOWDOC_GOOGLE_WEB_CLIENT_ID=<web-client-id>` to the user's
+`~/.gradle/gradle.properties`. Email/password sign-in works without Google
+configuration; Google sign-in reports a configuration error until both sides
+are set up.
 
 ### 4. Install Dependencies
 
@@ -305,6 +326,21 @@ Access the Web UI in your browser at `http://localhost:8501`.
 2. Sync Gradle dependencies.
 3. Build and launch the `app` target on an Android Emulator or physical device (Android 8.0+ / API level 26+).
 4. Configure the server URL inside the app settings to point to your FastAPI host address (e.g., `http://10.0.2.2:8000` for Android Emulator or `http://<LAN_IP>:8000` for physical devices).
+
+Debug builds allow HTTP for local development; release builds require HTTPS.
+Use a TLS-enabled backend URL for deployed builds.
+
+The Android app stores its bearer token using Android Keystore-backed encrypted
+preferences. Access tokens expire after 24 hours and the user must sign in
+again. The web client has not been included in this Android-only authentication
+rollout; its protected API operations will return `401` until web sign-in is
+implemented.
+
+The sign-in screen exposes the backend address settings and a connection test.
+Android cannot reliably discover a development server across networks: use
+`http://10.0.2.2:8000` for an Android Studio emulator, or the computer's LAN IP
+for a physical phone on the same network. Start Uvicorn with `--host 0.0.0.0`
+for phone access.
 
 ---
 
