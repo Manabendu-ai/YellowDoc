@@ -29,6 +29,8 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -46,6 +48,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.yellowdoc.app.R
 import com.yellowdoc.app.core.AppContainer
+import com.yellowdoc.app.data.model.AuthUser
 import com.yellowdoc.app.ui.components.ActionCard
 import com.yellowdoc.app.ui.components.LmCard
 import com.yellowdoc.app.ui.components.PrimaryButton
@@ -54,10 +57,13 @@ import com.yellowdoc.app.ui.settings.ServerSettingsSheet
 @Composable
 fun HomeScreen(
     container: AppContainer,
+    user: AuthUser,
+    onLogout: () -> Unit,
     onOpenConvert: () -> Unit,
     onOpenChat: () -> Unit,
 ) {
     var showSettings by remember { mutableStateOf(false) }
+    var showProfileMenu by remember { mutableStateOf(false) }
     val baseUrl by container.config.baseUrl.collectAsStateWithLifecycle()
     val host = remember(baseUrl) { Uri.parse(baseUrl).host ?: baseUrl }
 
@@ -94,6 +100,46 @@ fun HomeScreen(
                         contentDescription = "Server settings",
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
+                }
+                Box {
+                    IconButton(onClick = { showProfileMenu = true }) {
+                        Box(
+                            modifier = Modifier
+                                .size(38.dp)
+                                .background(MaterialTheme.colorScheme.primary, CircleShape),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Text(
+                                text = user.name.trim().firstOrNull()?.uppercase() ?: "?",
+                                color = MaterialTheme.colorScheme.onPrimary,
+                                style = MaterialTheme.typography.titleMedium,
+                            )
+                        }
+                    }
+                    DropdownMenu(
+                        expanded = showProfileMenu,
+                        onDismissRequest = { showProfileMenu = false },
+                    ) {
+                        Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp)) {
+                            Text(
+                                text = user.name,
+                                style = MaterialTheme.typography.titleSmall,
+                                color = MaterialTheme.colorScheme.onSurface,
+                            )
+                            Text(
+                                text = user.email,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                        DropdownMenuItem(
+                            text = { Text("Sign out") },
+                            onClick = {
+                                showProfileMenu = false
+                                onLogout()
+                            },
+                        )
+                    }
                 }
             }
 
