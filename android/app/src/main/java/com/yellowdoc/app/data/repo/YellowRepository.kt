@@ -3,8 +3,10 @@ package com.yellowdoc.app.data.repo
 import android.content.ContentResolver
 import android.content.Context
 import android.net.Uri
+import android.provider.OpenableColumns
 import com.google.gson.JsonParser
 import com.yellowdoc.app.core.AppConfig
+import com.yellowdoc.app.core.AuthSession
 import com.yellowdoc.app.core.NetworkModule
 import com.yellowdoc.app.data.file.ExcelDownloader
 import com.yellowdoc.app.data.model.GenerateResponse
@@ -19,9 +21,12 @@ import okhttp3.RequestBody.Companion.toRequestBody
  * Single entry point for all server communication.
  * Every call returns a [Result] so callers can surface friendly errors.
  */
-class YellowRepository(private val config: AppConfig) {
+class YellowRepository(
+    private val config: AppConfig,
+    private val authSession: AuthSession,
+) {
 
-    private fun api() = NetworkModule.api(config.currentBaseUrl)
+    private fun api() = NetworkModule.api(config.currentBaseUrl, authSession)
 
     /**
      * Uploads the PDF at [uri] and asks the backend to build an Excel
@@ -36,7 +41,7 @@ class YellowRepository(private val config: AppConfig) {
             val bytes = resolver.openInputStream(uri)?.use { it.readBytes() }
                 ?: throw IllegalStateException("Could not read the selected file.")
 
-            val displayName = uri.lastPathSegment?.substringAfterLast('/') ?: "document.pdf"
+            val displayName = queryDisplayName(resolver, uri)
             val part = MultipartBody.Part.createFormData(
                 name = "file",
                 filename = displayName,
@@ -50,6 +55,15 @@ class YellowRepository(private val config: AppConfig) {
             response.body() ?: throw IllegalStateException("The server returned an empty response.")
         }
     }
+
+    private fun queryDisplayName(resolver: ContentResolver, uri: Uri): String =
+        resolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)
+            ?.use { cursor ->
+                val nameIndex = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME)
+                if (nameIndex >= 0 && cursor.moveToFirst()) cursor.getString(nameIndex) else null
+            }
+            ?.takeIf { it.isNotBlank() }
+            ?: "document.pdf"
 
     /** Sends a question to the RAG pipeline. */
     suspend fun ask(query: String): Result<RagAnswer> = withContext(Dispatchers.IO) {
