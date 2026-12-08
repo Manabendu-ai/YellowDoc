@@ -12,6 +12,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -35,9 +36,13 @@ import kotlinx.coroutines.launch
 fun ServerSettingsSheet(
     config: AppConfig,
     onDismiss: () -> Unit,
+    onTestConnection: (suspend (String) -> Result<Unit>)? = null,
 ) {
     val scope = rememberCoroutineScope()
     var value by remember { mutableStateOf(config.currentBaseUrl) }
+    var isTesting by remember { mutableStateOf(false) }
+    var connectionMessage by remember { mutableStateOf<String?>(null) }
+    var connectionSucceeded by remember { mutableStateOf<Boolean?>(null) }
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -58,7 +63,7 @@ fun ServerSettingsSheet(
             )
             Spacer(Modifier.height(6.dp))
             Text(
-                text = "Point the app at your YellowDoc FastAPI server. On a physical device, use your computer's LAN IP.",
+                text = "Enter the address this device can reach. The backend must be running on port 8000.",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -67,9 +72,12 @@ fun ServerSettingsSheet(
 
             OutlinedTextField(
                 value = value,
-                onValueChange = { value = it },
+                onValueChange = {
+                    value = it
+                    connectionMessage = null
+                    connectionSucceeded = null
+                },
                 label = { Text("Base URL") },
-                supportingText = { Text("Example: http://192.168.1.20:8000") },
                 singleLine = true,
                 shape = RoundedCornerShape(14.dp),
                 modifier = Modifier.fillMaxWidth(),
@@ -80,14 +88,54 @@ fun ServerSettingsSheet(
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 FilterChip(
                     selected = false,
-                    onClick = { value = AppConfig.DEFAULT_BASE_URL },
-                    label = { Text("Emulator") },
+                    onClick = {
+                        value = AppConfig.DEFAULT_BASE_URL
+                        connectionMessage = null
+                        connectionSucceeded = null
+                    },
+                    label = { Text("Android emulator") },
                 )
-                FilterChip(
-                    selected = false,
-                    onClick = { value = "http://localhost:8000" },
-                    label = { Text("Localhost") },
-                )
+            }
+
+            if (onTestConnection != null) {
+                Spacer(Modifier.height(12.dp))
+                OutlinedButton(
+                    onClick = {
+                        scope.launch {
+                            isTesting = true
+                            connectionMessage = null
+                            connectionSucceeded = null
+                            onTestConnection(value).fold(
+                                onSuccess = {
+                                    connectionSucceeded = true
+                                    connectionMessage = "YellowDoc backend is reachable."
+                                },
+                                onFailure = {
+                                    connectionSucceeded = false
+                                    connectionMessage = it.message
+                                        ?: "Could not connect to the backend."
+                                },
+                            )
+                            isTesting = false
+                        }
+                    },
+                    enabled = !isTesting,
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Text(if (isTesting) "Testing connection…" else "Test connection")
+                }
+                connectionMessage?.let { message ->
+                    Text(
+                        text = message,
+                        color = if (connectionSucceeded == true) {
+                            MaterialTheme.colorScheme.primary
+                        } else {
+                            MaterialTheme.colorScheme.error
+                        },
+                        style = MaterialTheme.typography.bodySmall,
+                        modifier = Modifier.padding(top = 8.dp),
+                    )
+                }
             }
 
             Spacer(Modifier.height(20.dp))
