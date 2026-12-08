@@ -7,6 +7,7 @@ import androidx.datastore.preferences.preferencesDataStore
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -19,13 +20,18 @@ private val Context.settingsDataStore by preferencesDataStore(name = "yellowdoc_
  * YellowDoc FastAPI server. The value is persisted in DataStore so the
  * user only has to configure it once.
  */
-class AppConfig(context: Context) {
+class AppConfig(
+    context: Context,
+    private val onBaseUrlChanged: () -> Unit = {},
+) {
 
     private val appContext = context.applicationContext
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     private val _baseUrl = MutableStateFlow(DEFAULT_BASE_URL)
     val baseUrl: StateFlow<String> = _baseUrl
+    private val _ready = MutableStateFlow(false)
+    val ready: StateFlow<Boolean> = _ready.asStateFlow()
 
     init {
         scope.launch { restore() }
@@ -37,10 +43,12 @@ class AppConfig(context: Context) {
 
     suspend fun setBaseUrl(rawUrl: String) {
         val normalized = normalize(rawUrl)
+        val changed = normalized != _baseUrl.value
         appContext.settingsDataStore.edit { prefs ->
             prefs[KEY_BASE_URL] = normalized
         }
         _baseUrl.value = normalized
+        if (changed) onBaseUrlChanged()
     }
 
     private suspend fun restore() {
@@ -48,6 +56,7 @@ class AppConfig(context: Context) {
         if (!stored.isNullOrBlank()) {
             _baseUrl.value = normalize(stored)
         }
+        _ready.value = true
     }
 
     companion object {
