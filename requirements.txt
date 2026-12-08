@@ -25,7 +25,9 @@ python-dotenv
 python-multipart
 pymysql
 sqlalchemy
-passlib
+passlib[argon2]
+email-validator
+google-auth
 
 # auth
 python-jose[cryptography]
