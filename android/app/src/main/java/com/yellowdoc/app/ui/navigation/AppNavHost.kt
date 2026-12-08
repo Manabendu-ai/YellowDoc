@@ -1,11 +1,15 @@
 package com.yellowdoc.app.ui.navigation
 
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideInHorizontally
-import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.TransformOrigin
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
@@ -28,16 +32,52 @@ fun AppNavHost(container: AppContainer) {
         navController = navController,
         startDestination = Routes.HOME,
         enterTransition = {
-            fadeIn(tween(240)) + slideInHorizontally(tween(280)) { it / 10 }
+            fadeIn(tween(420, easing = FastOutSlowInEasing)) +
+                scaleIn(
+                    initialScale = 0.88f,
+                    transformOrigin = TransformOrigin.Center,
+                    animationSpec = tween(420, easing = FastOutSlowInEasing),
+                ) +
+                slideInVertically(
+                    animationSpec = tween(420, easing = FastOutSlowInEasing),
+                    initialOffsetY = { it / 12 },
+                )
         },
         exitTransition = {
-            fadeOut(tween(180))
+            fadeOut(tween(300, easing = FastOutSlowInEasing)) +
+                scaleOut(
+                    targetScale = 1.03f,
+                    transformOrigin = TransformOrigin.Center,
+                    animationSpec = tween(300, easing = FastOutSlowInEasing),
+                ) +
+                slideOutVertically(
+                    animationSpec = tween(300, easing = FastOutSlowInEasing),
+                    targetOffsetY = { -it / 24 },
+                )
         },
         popEnterTransition = {
-            fadeIn(tween(240))
+            fadeIn(tween(380, easing = FastOutSlowInEasing)) +
+                scaleIn(
+                    initialScale = 1.03f,
+                    transformOrigin = TransformOrigin.Center,
+                    animationSpec = tween(380, easing = FastOutSlowInEasing),
+                ) +
+                slideInVertically(
+                    animationSpec = tween(380, easing = FastOutSlowInEasing),
+                    initialOffsetY = { -it / 24 },
+                )
         },
         popExitTransition = {
-            fadeOut(tween(180)) + slideOutHorizontally(tween(280)) { it / 10 }
+            fadeOut(tween(300, easing = FastOutSlowInEasing)) +
+                scaleOut(
+                    targetScale = 0.88f,
+                    transformOrigin = TransformOrigin.Center,
+                    animationSpec = tween(300, easing = FastOutSlowInEasing),
+                ) +
+                slideOutVertically(
+                    animationSpec = tween(300, easing = FastOutSlowInEasing),
+                    targetOffsetY = { it / 12 },
+                )
         },
     ) {
         composable(Routes.HOME) {

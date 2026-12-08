@@ -9,23 +9,23 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 
 private val YellowDocColors = lightColorScheme(
-    primary = MagentaPrimary,
-    onPrimary = Color.White,
-    primaryContainer = MagentaContainer,
-    onPrimaryContainer = MagentaOnContainer,
-    secondary = PlumSecondary,
+    primary = OrangePrimary,
+    onPrimary = OnOrange,
+    primaryContainer = OrangeContainer,
+    onPrimaryContainer = OnOrangeContainer,
+    secondary = YellowAccent,
     onSecondary = Color.White,
-    secondaryContainer = PlumContainer,
-    onSecondaryContainer = MagentaOnContainer,
-    background = CreamBackground,
+    tertiary = AmberAccent,
+    onTertiary = Color.White,
+    background = WarmBackground,
     onBackground = TextPrimary,
-    surface = CreamSurface,
+    surface = WarmSurface,
     onSurface = TextPrimary,
-    surfaceVariant = RoseSurface,
+    surfaceVariant = WarmSurfaceHigh,
     onSurfaceVariant = TextSecondary,
     outline = WarmOutline,
     outlineVariant = WarmOutline,
-    error = ErrorRed,
+    error = RedError,
 )
 
 private val YellowDocShapes = Shapes(
@@ -36,6 +36,9 @@ private val YellowDocShapes = Shapes(
     extraLarge = RoundedCornerShape(28.dp),
 )
 
+/**
+ * The app uses warm peach surfaces with burnt-orange and golden accents.
+ */
 @Composable
 fun YellowDocTheme(content: @Composable () -> Unit) {
     MaterialTheme(

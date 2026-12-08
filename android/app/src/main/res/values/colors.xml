@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="lm_background">#FFFFF8F1</color>
-    <color name="lm_launcher_background">#FFF7DCE7</color>
+    <color name="lm_background">#FFFFF1E5</color>
+    <color name="lm_launcher_background">#FFFFEBDD</color>
     <color name="brand_magenta">#FFAD1457</color>
     <color name="brand_cream">#FFFFF8F1</color>
 </resources>

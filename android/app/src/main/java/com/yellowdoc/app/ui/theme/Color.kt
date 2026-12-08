@@ -2,17 +2,23 @@ package com.yellowdoc.app.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-val CreamBackground = Color(0xFFFFF8F1)
-val CreamSurface = Color(0xFFFFFEFC)
-val RoseSurface = Color(0xFFF6ECEF)
-val WarmOutline = Color(0xFFE7D8D5)
+// Soft peach surfaces keep the interface warm without reducing contrast.
+val WarmBackground = Color(0xFFFFF1E5)
+val WarmSurface = Color(0xFFFFFAF5)
+val WarmSurfaceHigh = Color(0xFFF6E5D6)
+val WarmOutline = Color(0xFFE8D2C0)
 
-val MagentaPrimary = Color(0xFFAD1457)
-val MagentaContainer = Color(0xFFF7DCE7)
-val MagentaOnContainer = Color(0xFF55102F)
-val PlumSecondary = Color(0xFF745263)
-val PlumContainer = Color(0xFFF0E1E7)
+// Warm ember accents complement the muted red, orange, and gold hero gradient.
+val OrangePrimary = Color(0xFFB84A21)
+val OrangeContainer = Color(0xFFFFDCC8)
+val OnOrange = Color(0xFFFFFFFF)
+val OnOrangeContainer = Color(0xFF4B1D0B)
+val YellowAccent = Color(0xFF9A6500)
 
-val TextPrimary = Color(0xFF281D23)
-val TextSecondary = Color(0xFF6D5E65)
-val ErrorRed = Color(0xFFBA1A1A)
+// Text hierarchy.
+val TextPrimary = Color(0xFF2F211B)
+val TextSecondary = Color(0xFF79665A)
+
+// Semantic accents.
+val AmberAccent = Color(0xFFA34B2A)
+val RedError = Color(0xFFB3261E)
