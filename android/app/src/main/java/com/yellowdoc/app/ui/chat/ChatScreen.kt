@@ -2,6 +2,7 @@ package com.yellowdoc.app.ui.chat
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -32,6 +33,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
+import androidx.compose.material3.SuggestionChip
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -44,12 +46,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import com.yellowdoc.app.R
 import com.yellowdoc.app.core.AppContainer
 import com.yellowdoc.app.data.model.ChatMessage
 import com.yellowdoc.app.data.model.ChatRole
@@ -87,7 +91,7 @@ fun ChatScreen(
             LmTopBar(
                 title = "Ask your documents",
                 onBack = onBack,
-                subtitle = "RAG over your indexed files",
+                subtitle = "Answers from your files",
             )
         },
         bottomBar = {
@@ -136,12 +140,62 @@ fun ChatScreen(
             contentPadding = padding,
             modifier = Modifier.fillMaxSize(),
         ) {
-            items(items = messages, key = { it.id }) { message ->
-                when (message.role) {
-                    ChatRole.USER -> UserBubble(message)
-                    ChatRole.ASSISTANT -> AssistantBubble(message)
+            if (messages.isEmpty()) {
+                item {
+                    EmptyChatState(
+                        onAsk = viewModel::send,
+                        modifier = Modifier.fillParentMaxSize(),
+                    )
+                }
+            } else {
+                items(items = messages, key = { it.id }) { message ->
+                    when (message.role) {
+                        ChatRole.USER -> UserBubble(message)
+                        ChatRole.ASSISTANT -> AssistantBubble(message)
+                    }
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun EmptyChatState(
+    onAsk: (String) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
+        modifier = modifier.padding(horizontal = 24.dp),
+    ) {
+        Image(
+            painter = painterResource(R.drawable.hero_chat),
+            contentDescription = "Illustration of a document question and answer",
+            modifier = Modifier.size(width = 220.dp, height = 150.dp),
+        )
+        Spacer(Modifier.height(12.dp))
+        Text(
+            text = "Ask your documents",
+            style = MaterialTheme.typography.headlineMedium,
+            color = MaterialTheme.colorScheme.onBackground,
+        )
+        Spacer(Modifier.height(4.dp))
+        Text(
+            text = "Try one of these",
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Spacer(Modifier.height(12.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            SuggestionChip(
+                onClick = { onAsk("What is the invoice total?") },
+                label = { Text("Invoice total") },
+            )
+            SuggestionChip(
+                onClick = { onAsk("What is the due date?") },
+                label = { Text("Due date") },
+            )
         }
     }
 }
@@ -213,6 +267,11 @@ private fun ErrorBubble(text: String) {
 
 @Composable
 private fun AnswerCard(answer: RagAnswer) {
+    var detailsExpanded by remember { mutableStateOf(false) }
+    val hasDetails = answer.summary.isNotBlank() ||
+        answer.keyPoints.isNotEmpty() ||
+        answer.examples.isNotEmpty()
+
     Surface(
         color = MaterialTheme.colorScheme.surface,
         shape = RoundedCornerShape(topStart = 6.dp, topEnd = 20.dp, bottomStart = 20.dp, bottomEnd = 20.dp),
@@ -258,56 +317,45 @@ private fun AnswerCard(answer: RagAnswer) {
                 color = MaterialTheme.colorScheme.onSurface,
             )
 
-            // Summary (when present).
-            if (answer.summary.isNotBlank()) {
-                Spacer(Modifier.height(10.dp))
-                Text(
-                    text = answer.summary,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-
-            // Key points as bullet rows.
-            if (answer.keyPoints.isNotEmpty()) {
-                Spacer(Modifier.height(12.dp))
-                answer.keyPoints.forEach { point ->
-                    Row(modifier = Modifier.padding(vertical = 3.dp)) {
-                        Box(
-                            modifier = Modifier
-                                .padding(top = 7.dp)
-                                .size(5.dp)
-                                .background(MaterialTheme.colorScheme.primary, CircleShape),
-                        )
-                        Spacer(Modifier.size(10.dp))
-                        Text(
-                            text = point,
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurface,
-                        )
-                    }
-                }
-            }
-
-            // Collapsible examples.
-            if (answer.examples.isNotEmpty()) {
-                var expanded by remember { mutableStateOf(false) }
-                Spacer(Modifier.height(4.dp))
-                TextButton(onClick = { expanded = !expanded }) {
+            if (hasDetails) {
+                TextButton(onClick = { detailsExpanded = !detailsExpanded }) {
                     Text(
-                        text = if (expanded) "Hide examples" else "Examples (${answer.examples.size})",
+                        text = if (detailsExpanded) "Hide details" else "More details",
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.primary,
                     )
                     Icon(
-                        imageVector = if (expanded) Icons.Outlined.ExpandLess else Icons.Outlined.ExpandMore,
+                        imageVector = if (detailsExpanded) Icons.Outlined.ExpandLess else Icons.Outlined.ExpandMore,
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.size(16.dp),
                     )
                 }
-                AnimatedVisibility(visible = expanded) {
-                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                AnimatedVisibility(visible = detailsExpanded) {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        if (answer.summary.isNotBlank()) {
+                            Text(
+                                text = answer.summary,
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                        answer.keyPoints.forEach { point ->
+                            Row(verticalAlignment = Alignment.Top) {
+                                Box(
+                                    modifier = Modifier
+                                        .padding(top = 7.dp)
+                                        .size(5.dp)
+                                        .background(MaterialTheme.colorScheme.primary, CircleShape),
+                                )
+                                Spacer(Modifier.size(10.dp))
+                                Text(
+                                    text = point,
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                )
+                            }
+                        }
                         answer.examples.forEach { example ->
                             Surface(
                                 color = MaterialTheme.colorScheme.surfaceVariant,

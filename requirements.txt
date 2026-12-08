@@ -24,6 +24,7 @@ pydantic
 python-dotenv
 python-multipart
 pymysql
+sqlalchemy
 passlib
 
 # auth

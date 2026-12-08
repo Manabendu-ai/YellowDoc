@@ -20,20 +20,6 @@ class ChatViewModel(private val repository: YellowRepository) : ViewModel() {
 
     private var nextId = 0L
 
-    init {
-        // A quiet welcome card so the screen never opens empty.
-        _messages.value = listOf(
-            ChatMessage(
-                id = nextId++,
-                role = ChatRole.ASSISTANT,
-                text = "",
-                answer = com.yellowdoc.app.data.model.RagAnswer(
-                    answer = "Hi! Ask me anything about your invoices, receipts and tax documents — totals, vendors, dates, line items.",
-                ),
-            ),
-        )
-    }
-
     fun send(rawQuery: String) {
         val query = rawQuery.trim()
         if (query.isEmpty() || _busy.value) return

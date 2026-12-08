@@ -1,12 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 
-    <style name="Theme.YellowDoc" parent="android:Theme.Material.NoActionBar">
+    <style name="Theme.YellowDoc" parent="android:Theme.Material.Light.NoActionBar">
         <item name="android:windowBackground">@color/lm_background</item>
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:navigationBarColor">@android:color/transparent</item>
         <item name="android:windowLightStatusBar">true</item>
         <item name="android:windowLightNavigationBar">true</item>
+        <item name="android:windowActionModeOverlay">true</item>
+    </style>
+
+    <style name="Theme.YellowDoc.Splash" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/lm_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/brand_mark</item>
+        <item name="windowSplashScreenIconBackgroundColor">@color/lm_launcher_background</item>
+        <item name="postSplashScreenTheme">@style/Theme.YellowDoc</item>
     </style>
 
 </resources>
