@@ -1,6 +1,8 @@
 package com.yellowdoc.app.ui.components
 
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.spring
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -59,6 +61,8 @@ fun SectionLabel(text: String, modifier: Modifier = Modifier) {
 fun LmCard(
     modifier: Modifier = Modifier,
     onClick: (() -> Unit)? = null,
+    interactionSource: MutableInteractionSource? = null,
+    shadowElevation: androidx.compose.ui.unit.Dp = 0.dp,
     content: @Composable () -> Unit,
 ) {
     val shape = RoundedCornerShape(20.dp)
@@ -68,6 +72,8 @@ fun LmCard(
             shape = shape,
             color = MaterialTheme.colorScheme.surface,
             border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+            shadowElevation = shadowElevation,
+            interactionSource = interactionSource,
             modifier = modifier,
         ) {
             content()
@@ -86,7 +92,7 @@ fun LmCard(
 
 /**
  * Large tappable entry card used on the home screen.
- * Scales down slightly while pressed for tactile feedback.
+ * Scales and lowers slightly while pressed for tactile feedback.
  */
 @Composable
 fun ActionCard(
@@ -99,8 +105,14 @@ fun ActionCard(
     val interactionSource = remember { MutableInteractionSource() }
     val pressed by interactionSource.collectIsPressedAsState()
     val scale by animateFloatAsState(
-        targetValue = if (pressed) 0.98f else 1f,
+        targetValue = if (pressed) 0.96f else 1f,
+        animationSpec = spring(dampingRatio = 0.72f, stiffness = 520f),
         label = "actionCardScale",
+    )
+    val elevation by animateDpAsState(
+        targetValue = if (pressed) 1.dp else 4.dp,
+        animationSpec = spring(dampingRatio = 0.8f, stiffness = 520f),
+        label = "actionCardElevation",
     )
 
     LmCard(
@@ -109,28 +121,29 @@ fun ActionCard(
             scaleY = scale
         },
         onClick = onClick,
+        interactionSource = interactionSource,
+        shadowElevation = elevation,
     ) {
-        Row(
+        Box(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(18.dp),
-            verticalAlignment = Alignment.CenterVertically,
         ) {
-            Box(
-                modifier = Modifier
-                    .size(52.dp)
-                    .background(MaterialTheme.colorScheme.primaryContainer, CircleShape),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(
-                    imageVector = icon,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                    modifier = Modifier.size(24.dp),
-                )
-            }
-            Spacer(Modifier.size(16.dp))
-            Column(modifier = Modifier.weight(1f)) {
+            Column(modifier = Modifier.fillMaxWidth()) {
+                Box(
+                    modifier = Modifier
+                        .size(48.dp)
+                        .background(MaterialTheme.colorScheme.primaryContainer, CircleShape),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(
+                        imageVector = icon,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                        modifier = Modifier.size(23.dp),
+                    )
+                }
+                Spacer(Modifier.height(18.dp))
                 Text(
                     text = title,
                     style = MaterialTheme.typography.titleMedium,
@@ -147,11 +160,11 @@ fun ActionCard(
                     overflow = TextOverflow.Ellipsis,
                 )
             }
-            Spacer(Modifier.size(8.dp))
             Icon(
                 imageVector = Icons.AutoMirrored.Outlined.KeyboardArrowRight,
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.align(Alignment.TopEnd),
             )
         }
     }
