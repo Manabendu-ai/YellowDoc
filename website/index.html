@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fff7ef">
+  <meta name="application-name" content="YellowDoc.ai">
+  <meta name="description" content="YellowDoc for Android converts financial PDFs into Excel workbooks and lets you ask questions about your documents.">
+  <title>YellowDoc.ai — PDF to Excel and document Q&amp;A</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html" aria-label="YellowDoc.ai home">
+        <span class="brand-mark" aria-hidden="true">Y</span>
+        <span>YellowDoc<span class="brand-dot">.ai</span></span>
+      </a>
+      <nav class="main-nav" aria-label="Main navigation">
+        <a href="#features">Features</a>
+        <a href="privacy.html">Privacy</a>
+        <a href="terms.html">Terms</a>
+      </nav>
+      <a class="header-link" href="https://github.com/Manabendu-ai/YellowDoc" target="_blank" rel="noopener noreferrer">
+        Project on GitHub <span aria-hidden="true">↗</span>
+      </a>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero container">
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="status-dot"></span> YellowDoc for Android</p>
+        <h1>Make financial documents easier to work with.</h1>
+        <p class="hero-intro">
+          Convert PDF invoices, receipts, and other financial documents into
+          Excel workbooks, then ask questions about the documents you have indexed.
+        </p>
+        <div class="hero-actions">
+          <a class="button button-primary" href="#features">Explore the app <span aria-hidden="true">↓</span></a>
+          <a class="button button-secondary" href="https://github.com/Manabendu-ai/YellowDoc" target="_blank" rel="noopener noreferrer">View the project</a>
+        </div>
+        <p class="hero-note">
+          YellowDoc for Android requires a separately running YellowDoc backend.
+          Set the backend address in the app before signing in.
+        </p>
+      </div>
+      <div class="hero-art" aria-label="YellowDoc document workflow">
+        <div class="art-glow"></div>
+        <div class="workflow-card">
+          <div class="workflow-top">
+            <span class="mini-mark">Y</span>
+            <span class="workflow-label">DOCUMENT WORKFLOW</span>
+            <span class="live-pill"><span></span> ANDROID</span>
+          </div>
+          <div class="workflow-step">
+            <span class="step-number">01</span>
+            <div class="step-icon pdf-icon" aria-hidden="true">PDF</div>
+            <div class="step-copy"><strong>Select a PDF</strong><span>Choose a document on your device</span></div>
+            <span class="step-check" aria-hidden="true">✓</span>
+          </div>
+          <div class="workflow-connector" aria-hidden="true"></div>
+          <div class="workflow-step">
+            <span class="step-number">02</span>
+            <div class="step-icon sheet-icon" aria-hidden="true">XLS</div>
+            <div class="step-copy"><strong>Generate a workbook</strong><span>Review and download the result</span></div>
+            <span class="step-check" aria-hidden="true">✓</span>
+          </div>
+          <div class="workflow-connector" aria-hidden="true"></div>
+          <div class="workflow-step">
+            <span class="step-number">03</span>
+            <div class="step-icon ask-icon" aria-hidden="true">?</div>
+            <div class="step-copy"><strong>Ask your documents</strong><span>Query indexed document content</span></div>
+            <span class="step-arrow" aria-hidden="true">↗</span>
+          </div>
+          <div class="workflow-foot"><span>PDF</span><i></i><span>EXCEL</span><i></i><span>DOCUMENT Q&amp;A</span></div>
+        </div>
+        <div class="floating-note"><span class="note-icon" aria-hidden="true">✦</span><span>Designed for your<br>document workflow</span></div>
+      </div>
+    </section>
+
+    <section class="feature-section" id="features">
+      <div class="container">
+        <div class="section-heading">
+          <p class="eyebrow">WHAT YOU CAN DO</p>
+          <h2>One place for a practical document workflow.</h2>
+          <p>The Android app connects document conversion and question answering to the backend you configure.</p>
+        </div>
+        <div class="feature-grid">
+          <article class="feature-card">
+            <span class="feature-icon feature-icon-orange" aria-hidden="true">↗</span>
+            <p class="card-kicker">01 / CONVERT</p>
+            <h3>PDF to Excel</h3>
+            <p>Select a PDF, provide a workbook name, and request a structured Excel file. Download the generated workbook to your device.</p>
+          </article>
+          <article class="feature-card">
+            <span class="feature-icon feature-icon-yellow" aria-hidden="true">⌕</span>
+            <p class="card-kicker">02 / ASK</p>
+            <h3>Ask your documents</h3>
+            <p>Ask a question about indexed documents. YellowDoc retrieves relevant text and uses it to generate an answer.</p>
+          </article>
+          <article class="feature-card">
+            <span class="feature-icon feature-icon-cream" aria-hidden="true">◎</span>
+            <p class="card-kicker">03 / SIGN IN</p>
+            <h3>Your account, your session</h3>
+            <p>Create an account with email and password or sign in with Google. The app includes a profile menu and sign-out control.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="backend-section">
+      <div class="container backend-panel">
+        <div class="backend-icon" aria-hidden="true"><span></span><span></span><span></span></div>
+        <div>
+          <p class="eyebrow">A NOTE ABOUT THE BACKEND</p>
+          <h2>You choose the server the app connects to.</h2>
+          <p>
+            YellowDoc for Android is a client for the YellowDoc FastAPI backend.
+            It does not automatically discover or provide a hosted server. The
+            backend operator receives the account data, documents, and questions
+            sent to that configured address.
+          </p>
+        </div>
+        <a class="text-link" href="privacy.html">How data is handled <span aria-hidden="true">→</span></a>
+      </div>
+    </section>
+
+    <section class="closing container">
+      <p class="eyebrow">YELLOWDOC.AI · ANDROID</p>
+      <h2>Clear about what the app does—and where your data goes.</h2>
+      <p>Read the policies before using the app or connecting it to a backend.</p>
+      <div class="closing-links">
+        <a class="button button-primary" href="privacy.html">Read the privacy policy</a>
+        <a class="button button-secondary" href="terms.html">Read the terms</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-main">
+      <div class="footer-brand">
+        <a class="brand" href="index.html">
+          <span class="brand-mark" aria-hidden="true">Y</span>
+          <span>YellowDoc<span class="brand-dot">.ai</span></span>
+        </a>
+        <p>Android document tools for PDF-to-Excel conversion and document Q&amp;A.</p>
+      </div>
+      <div class="footer-column">
+        <h2>Pages</h2>
+        <a href="privacy.html">Privacy policy</a>
+        <a href="terms.html">Terms of service</a>
+      </div>
+      <div class="footer-column">
+        <h2>Developer</h2>
+        <a href="https://github.com/Manabendu-ai" target="_blank" rel="noopener noreferrer">Contact Manabendu-ai on GitHub <span aria-hidden="true">↗</span></a>
+        <a href="https://github.com/Manabendu-ai/YellowDoc" target="_blank" rel="noopener noreferrer">Project repository <span aria-hidden="true">↗</span></a>
+      </div>
+    </div>
+    <div class="container footer-bottom">
+      <span>© 2026 YellowDoc.ai</span>
+      <span>Android application information</span>
+    </div>
+  </footer>
+</body>
+</html>
