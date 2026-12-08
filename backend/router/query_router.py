@@ -13,15 +13,23 @@ from __future__ import annotations
 from typing import Optional
 
 from anyio import to_thread
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, Depends, HTTPException
 
+from ..auth.oauth2 import get_current_user
+from ..db.models import AuthUser
 from ..services.rag_service import RagService
+from ..services.user_storage import UserStorage
 
 router = APIRouter(prefix="/query", tags=["query"])
 
 
 @router.post("")
-async def rag_search(query: str, source: Optional[str] = None, top_k: int = 5):
+async def rag_search(
+    query: str,
+    source: Optional[str] = None,
+    top_k: int = 5,
+    current_user: AuthUser = Depends(get_current_user),
+):
     """Answer ``query``.
 
     ``source`` is a filename from /query/documents. When given, retrieval is
@@ -31,7 +39,14 @@ async def rag_search(query: str, source: Optional[str] = None, top_k: int = 5):
     if not query or not query.strip():
         raise HTTPException(status_code=422, detail="A question is required.")
 
-    service = RagService(query.strip(), top_k=max(1, min(top_k, 20)), source=source)
+    storage = UserStorage.for_user(current_user.id)
+    service = RagService(
+        query.strip(),
+        top_k=max(1, min(top_k, 20)),
+        source=source,
+        markdown_dir=str(storage.markdown),
+        persist_dir=str(storage.vector_store),
+    )
     try:
         return await to_thread.run_sync(service.get_response)
     except RuntimeError as e:
@@ -43,10 +58,16 @@ async def rag_search(query: str, source: Optional[str] = None, top_k: int = 5):
 
 
 @router.get("/documents")
-async def list_documents():
+async def list_documents(current_user: AuthUser = Depends(get_current_user)):
     """Everything currently searchable, sorted by name for a stable picker."""
+    storage = UserStorage.for_user(current_user.id)
     try:
-        documents = await to_thread.run_sync(RagService.documents)
+        documents = await to_thread.run_sync(
+            RagService(
+                markdown_dir=str(storage.markdown),
+                persist_dir=str(storage.vector_store),
+            ).documents
+        )
     except RuntimeError as e:
         raise HTTPException(status_code=503, detail=str(e))
     except Exception as e:  # noqa: BLE001
@@ -55,10 +76,16 @@ async def list_documents():
 
 
 @router.post("/reindex")
-async def reindex():
-    """Rebuild the index from md_files/ — the manual escape hatch."""
+async def reindex(current_user: AuthUser = Depends(get_current_user)):
+    """Rebuild this user's index from their own Markdown files."""
+    storage = UserStorage.for_user(current_user.id)
     try:
-        result = await to_thread.run_sync(RagService.reindex)
+        result = await to_thread.run_sync(
+            RagService(
+                markdown_dir=str(storage.markdown),
+                persist_dir=str(storage.vector_store),
+            ).reindex
+        )
     except RuntimeError as e:
         raise HTTPException(status_code=503, detail=str(e))
     except Exception as e:  # noqa: BLE001
