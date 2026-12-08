@@ -2,7 +2,7 @@
 
 A native Android client for the YellowDoc.ai FastAPI backend, built with **Kotlin + Jetpack Compose (Material 3)**.
 
-Premium dark fintech design: near-black surfaces, emerald accent, Space Grotesk display type and Manrope body type, hairline-bordered cards, animated progress states and chat bubbles.
+Light peach surfaces with burnt-orange and golden accents, a matte red-orange-yellow hero, rounded action cards, and restrained dive-style screen transitions.
 
 ## Features
 

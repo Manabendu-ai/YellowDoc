@@ -2,23 +2,23 @@ package com.yellowdoc.app.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-// Base surfaces — near-black with a subtle green cast.
-val InkBackground = Color(0xFF0B0F0E)
-val InkSurface = Color(0xFF121715)
-val InkSurfaceHigh = Color(0xFF1A211D)
-val InkOutline = Color(0xFF26302B)
+// Soft peach surfaces keep the interface warm without reducing contrast.
+val WarmBackground = Color(0xFFFFF1E5)
+val WarmSurface = Color(0xFFFFFAF5)
+val WarmSurfaceHigh = Color(0xFFF6E5D6)
+val WarmOutline = Color(0xFFE8D2C0)
 
-// Brand accent — emerald mint.
-val MintPrimary = Color(0xFF34D399)
-val MintBright = Color(0xFF6EE7B7)
-val MintContainer = Color(0xFF10342A)
-val OnMint = Color(0xFF05271B)
-val OnMintContainer = Color(0xFFB9F4D9)
+// Warm ember accents complement the muted red, orange, and gold hero gradient.
+val OrangePrimary = Color(0xFFC6532A)
+val OrangeContainer = Color(0xFFFFDCC8)
+val OnOrange = Color(0xFFFFFFFF)
+val OnOrangeContainer = Color(0xFF4B1D0B)
+val YellowAccent = Color(0xFF9A6500)
 
 // Text hierarchy.
-val TextPrimary = Color(0xFFEDF3F0)
-val TextSecondary = Color(0xFF93A79C)
+val TextPrimary = Color(0xFF2F211B)
+val TextSecondary = Color(0xFF79665A)
 
 // Semantic accents.
-val AmberAccent = Color(0xFFF5C044)
-val RedError = Color(0xFFF87171)
+val AmberAccent = Color(0xFF9A6500)
+val RedError = Color(0xFFB3261E)

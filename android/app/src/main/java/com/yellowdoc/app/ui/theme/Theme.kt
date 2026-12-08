@@ -3,26 +3,28 @@ package com.yellowdoc.app.ui.theme
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
-import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 
-private val YellowDocColors = darkColorScheme(
-    primary = MintPrimary,
-    onPrimary = OnMint,
-    primaryContainer = MintContainer,
-    onPrimaryContainer = OnMintContainer,
-    secondary = AmberAccent,
-    onSecondary = Color(0xFF2A2005),
-    background = InkBackground,
+private val YellowDocColors = lightColorScheme(
+    primary = OrangePrimary,
+    onPrimary = OnOrange,
+    primaryContainer = OrangeContainer,
+    onPrimaryContainer = OnOrangeContainer,
+    secondary = YellowAccent,
+    onSecondary = Color.White,
+    tertiary = AmberAccent,
+    onTertiary = Color.White,
+    background = WarmBackground,
     onBackground = TextPrimary,
-    surface = InkSurface,
+    surface = WarmSurface,
     onSurface = TextPrimary,
-    surfaceVariant = InkSurfaceHigh,
+    surfaceVariant = WarmSurfaceHigh,
     onSurfaceVariant = TextSecondary,
-    outline = InkOutline,
-    outlineVariant = InkOutline,
+    outline = WarmOutline,
+    outlineVariant = WarmOutline,
     error = RedError,
 )
 
@@ -35,8 +37,7 @@ private val YellowDocShapes = Shapes(
 )
 
 /**
- * The app is intentionally always-dark: a premium fintech look with an
- * emerald accent on near-black surfaces.
+ * The app uses warm peach surfaces with burnt-orange and golden accents.
  */
 @Composable
 fun YellowDocTheme(content: @Composable () -> Unit) {

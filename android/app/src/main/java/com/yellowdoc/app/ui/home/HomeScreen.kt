@@ -1,7 +1,9 @@
 package com.yellowdoc.app.ui.home
 
 import android.net.Uri
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -12,17 +14,16 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.AutoAwesome
-import androidx.compose.material.icons.outlined.Bolt
 import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.Forum
 import androidx.compose.material.icons.outlined.Settings
-import androidx.compose.material.icons.outlined.Storage
 import androidx.compose.material.icons.outlined.TableChart
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -36,13 +37,17 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.yellowdoc.app.core.AppContainer
+import com.yellowdoc.app.ui.theme.YellowAccent
 import com.yellowdoc.app.ui.components.ActionCard
 import com.yellowdoc.app.ui.components.LmCard
-import com.yellowdoc.app.ui.components.SectionLabel
+import com.yellowdoc.app.ui.components.PrimaryButton
 import com.yellowdoc.app.ui.settings.ServerSettingsSheet
 
 @Composable
@@ -57,6 +62,7 @@ fun HomeScreen(
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
+        contentWindowInsets = WindowInsets(0, 0, 0, 0),
     ) { padding ->
         Column(
             modifier = Modifier
@@ -105,52 +111,30 @@ fun HomeScreen(
                 }
             }
 
-            Spacer(Modifier.height(40.dp))
-
-            // ── Hero ─────────────────────────────────────────────────
-            SectionLabel(text = "Overview")
-            Spacer(Modifier.height(10.dp))
-            Text(
-                text = "Turn financial documents into structured intelligence.",
-                style = MaterialTheme.typography.displaySmall,
-                color = MaterialTheme.colorScheme.onBackground,
-            )
-            Spacer(Modifier.height(12.dp))
-            Text(
-                text = "Upload invoices, receipts and tax papers — get clean Excel workbooks back, or ask the AI anything about them.",
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-
-            Spacer(Modifier.height(32.dp))
-
-            // ── Actions ──────────────────────────────────────────────
-            ActionCard(
-                icon = Icons.Outlined.TableChart,
-                title = "Convert to Excel",
-                subtitle = "PDF → structured workbook in one tap.",
-                onClick = onOpenConvert,
-                modifier = Modifier.fillMaxWidth(),
-            )
-            Spacer(Modifier.height(14.dp))
-            ActionCard(
-                icon = Icons.Outlined.Forum,
-                title = "Ask your documents",
-                subtitle = "Instant answers from the RAG index.",
-                onClick = onOpenChat,
-                modifier = Modifier.fillMaxWidth(),
-            )
-
-            Spacer(Modifier.height(36.dp))
-
-            // ── Pipeline (editorial numbered rows) ───────────────────
-            SectionLabel(text = "Pipeline")
-            Spacer(Modifier.height(6.dp))
-            PipelineRow(index = "01", icon = Icons.Outlined.AutoAwesome, label = "Docling OCR parsing")
-            PipelineRow(index = "02", icon = Icons.Outlined.Bolt, label = "Groq-powered structuring")
-            PipelineRow(index = "03", icon = Icons.Outlined.Storage, label = "FAISS retrieval & answers")
-
             Spacer(Modifier.height(28.dp))
+
+            DocumentStudioHero(onConvert = onOpenConvert)
+
+            Spacer(Modifier.height(18.dp))
+
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                ActionCard(
+                    icon = Icons.Outlined.Forum,
+                    title = "Ask your docs",
+                    subtitle = "Get a quick answer",
+                    onClick = onOpenChat,
+                    modifier = Modifier.weight(1f),
+                )
+                ActionCard(
+                    icon = Icons.Outlined.TableChart,
+                    title = "PDF to Excel",
+                    subtitle = "Create a workbook",
+                    onClick = onOpenConvert,
+                    modifier = Modifier.weight(1f),
+                )
+            }
+
+            Spacer(Modifier.height(24.dp))
 
             // ── Server status ────────────────────────────────────────
             LmCard(modifier = Modifier.fillMaxWidth()) {
@@ -167,12 +151,12 @@ fun HomeScreen(
                         Box(
                             modifier = Modifier
                                 .size(8.dp)
-                                .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.25f), CircleShape),
+                                .background(Color(0xFF55D98C).copy(alpha = 0.25f), CircleShape),
                         )
                         Box(
                             modifier = Modifier
                                 .size(8.dp)
-                                .background(MaterialTheme.colorScheme.primary, CircleShape),
+                                .background(Color(0xFF55D98C), CircleShape),
                         )
                     }
                     Spacer(Modifier.size(10.dp))
@@ -213,32 +197,81 @@ fun HomeScreen(
 }
 
 @Composable
-private fun PipelineRow(index: String, icon: androidx.compose.ui.graphics.vector.ImageVector, label: String) {
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
+private fun DocumentStudioHero(onConvert: () -> Unit) {
+    val gradientColors = listOf(
+        Color(0xFFD17A61),
+        Color(0xFFE39A5B),
+        Color(0xFFD8B963),
+    )
+    val shape = RoundedCornerShape(30.dp)
+
+    Box(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(vertical = 10.dp),
+            .clip(shape)
+            .background(
+                brush = Brush.linearGradient(colors = gradientColors),
+            ),
     ) {
-        Text(
-            text = index,
-            style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.primary,
-        )
-        Spacer(Modifier.size(14.dp))
-        Icon(
-            imageVector = icon,
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.size(18.dp),
-        )
-        Spacer(Modifier.size(14.dp))
-        Text(
-            text = label,
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurface,
-            textAlign = TextAlign.Start,
-            modifier = Modifier.weight(1f),
-        )
+        Canvas(modifier = Modifier.matchParentSize()) {
+            repeat(650) { index ->
+                val x = ((index * 73 + index * index * 17 + 19) % 997) / 997f
+                val y = ((index * 151 + index * index * 29 + 47) % 991) / 991f
+                val alpha = if (index % 3 == 0) 0.075f else 0.045f
+                drawCircle(
+                    color = (if (index % 2 == 0) Color(0xFF71391F) else Color.White)
+                        .copy(alpha = alpha),
+                    radius = if (index % 4 == 0) 1.6f else 1.1f,
+                    center = Offset(size.width * x, size.height * y),
+                )
+            }
+        }
+
+        Box(
+            modifier = Modifier
+                .align(Alignment.TopEnd)
+                .padding(top = 34.dp, end = 34.dp)
+                .size(64.dp)
+                .background(Color(0xFF71391F).copy(alpha = 0.1f), CircleShape),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(
+                imageVector = Icons.Outlined.Description,
+                contentDescription = null,
+                tint = YellowAccent,
+                modifier = Modifier.size(30.dp),
+            )
+        }
+
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(22.dp),
+        ) {
+            Text(
+                text = "DOCUMENT STUDIO",
+                style = MaterialTheme.typography.labelLarge,
+                color = Color(0xFF684436),
+            )
+            Spacer(Modifier.height(16.dp))
+            Text(
+                text = "Your docs,\nin focus.",
+                style = MaterialTheme.typography.displaySmall,
+                color = Color(0xFF3B2117),
+            )
+            Spacer(Modifier.height(8.dp))
+            Text(
+                text = "PDF to Excel, without the busywork.",
+                style = MaterialTheme.typography.bodyLarge,
+                color = Color(0xFF5F4132),
+                modifier = Modifier.padding(end = 58.dp),
+            )
+            Spacer(Modifier.height(20.dp))
+            PrimaryButton(
+                text = "Convert a PDF",
+                onClick = onConvert,
+                modifier = Modifier.width(190.dp),
+            )
+        }
     }
 }
