@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import os
 import threading
+from collections import OrderedDict
 from typing import Any, Dict, List, Optional, Sequence
 
 from dotenv import load_dotenv
@@ -176,21 +177,29 @@ class RAGSearch:
         )
 
 
-_instance: Optional[RAGSearch] = None
+_instances: OrderedDict[tuple[str, str], RAGSearch] = OrderedDict()
 _lock = threading.Lock()
+_MAX_CACHED_STORES = 16
 
 
-def get_rag_search() -> RAGSearch:
-    """The one RAGSearch for this process.
+def get_rag_search(
+    persist_dir: str = "faiss_store",
+    source_dir: str = MD_DIR,
+) -> RAGSearch:
+    """Return one cached RAGSearch per document store.
 
     Built on first use rather than at import time, so an unreachable Groq key or
     a corrupt index surfaces as a failed request instead of a server that will
     not start.
     """
-    global _instance
-    if _instance is not None:
-        return _instance
+    key = (os.path.abspath(persist_dir), os.path.abspath(source_dir))
     with _lock:
-        if _instance is None:
-            _instance = RAGSearch()
-        return _instance
+        instance = _instances.get(key)
+        if instance is None:
+            instance = RAGSearch(persist_dir=persist_dir, source_dir=source_dir)
+            _instances[key] = instance
+            if len(_instances) > _MAX_CACHED_STORES:
+                _instances.popitem(last=False)
+        else:
+            _instances.move_to_end(key)
+        return instance
