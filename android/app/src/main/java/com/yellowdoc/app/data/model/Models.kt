@@ -2,6 +2,36 @@ package com.yellowdoc.app.data.model
 
 import com.google.gson.annotations.SerializedName
 
+data class AuthUser(
+    val id: Long,
+    val name: String,
+    val email: String,
+)
+
+data class AuthResponse(
+    @SerializedName("access_token") val accessToken: String,
+    @SerializedName("token_type") val tokenType: String,
+    val user: AuthUser,
+)
+
+data class SignupRequest(
+    val name: String,
+    val email: String,
+    val password: String,
+)
+
+data class GoogleTokenRequest(
+    @SerializedName("id_token") val idToken: String,
+)
+
+data class ApiHealth(
+    @SerializedName("API") val api: ApiDetails?,
+)
+
+data class ApiDetails(
+    val application: String?,
+)
+
 /**
  * Response of POST /excel/generate.
  */
