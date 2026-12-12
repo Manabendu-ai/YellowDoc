@@ -12,9 +12,9 @@ val AppTypography = Typography(
     displaySmall = TextStyle(
         fontFamily = AppFont,
         fontWeight = FontWeight.Bold,
-        fontSize = 34.sp,
-        lineHeight = 40.sp,
-        letterSpacing = (-0.5).sp,
+        fontSize = 44.sp,
+        lineHeight = 47.sp,
+        letterSpacing = (-1.7).sp,
     ),
     headlineMedium = TextStyle(
         fontFamily = AppFont,
