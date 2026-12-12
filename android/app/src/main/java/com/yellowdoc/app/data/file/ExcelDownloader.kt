@@ -1,12 +1,18 @@
 package com.yellowdoc.app.data.file
 
+import android.content.ActivityNotFoundException
 import android.content.ContentValues
 import android.content.Context
+import android.content.Intent
+import android.net.Uri
 import android.os.Build
 import android.os.Environment
 import android.provider.MediaStore
+import androidx.annotation.RequiresApi
+import androidx.core.content.FileProvider
 import okhttp3.ResponseBody
 import java.io.File
+import kotlin.io.path.createTempDirectory
 
 /**
  * Persists a downloaded workbook on device storage.
@@ -33,6 +39,36 @@ object ExcelDownloader {
             }
         }
 
+    /** Download a private copy for a spreadsheet viewer. */
+    fun cacheForOpening(context: Context, body: ResponseBody, fileName: String): Uri {
+        val folder = File(context.cacheDir, "workbooks").apply { mkdirs() }
+        val directory = createTempDirectory(folder.toPath()).toFile()
+        try {
+            val basename = fileName.substringAfterLast('/').substringAfterLast('\\')
+            val target = File(directory, if (basename.endsWith(".xlsx")) basename else "$basename.xlsx")
+            target.outputStream().use { output ->
+                body.byteStream().copyTo(output)
+            }
+            return FileProvider.getUriForFile(context, "${context.packageName}.workbooks", target)
+        } catch (error: Exception) {
+            directory.deleteRecursively()
+            throw error
+        }
+    }
+
+    fun open(context: Context, uri: Uri) {
+        val intent = Intent(Intent.ACTION_VIEW).apply {
+            setDataAndType(uri, XLSX_MIME)
+            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        }
+        try {
+            context.startActivity(intent)
+        } catch (error: ActivityNotFoundException) {
+            throw IllegalStateException("Install a spreadsheet app to open Excel files.", error)
+        }
+    }
+
+    @RequiresApi(Build.VERSION_CODES.Q)
     private fun saveToMediaStore(context: Context, body: ResponseBody, fileName: String): String {
         val resolver = context.contentResolver
         val values = ContentValues().apply {
