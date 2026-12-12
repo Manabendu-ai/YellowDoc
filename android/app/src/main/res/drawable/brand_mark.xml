@@ -5,16 +5,16 @@
     android:viewportWidth="108"
     android:viewportHeight="108">
 
+    <!-- The opening stroke curves into the stem like a handwritten capital Y. -->
     <path
-        android:fillColor="#FFAD1457"
-        android:pathData="M31,19h31l17,17v48a5,5 0,0 1,-5 5h-43a5,5 0,0 1,-5 -5v-60a5,5 0,0 1,5 -5z" />
+        android:pathData="M26,39 C30,29 39,25 46,29 C53,33 50,43 47,50 C43,61 54,63 64,53"
+        android:strokeColor="#FFFFC18D"
+        android:strokeWidth="5.5"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+
+    <!-- The downstroke widens through the stem and tapers into the flourish. -->
     <path
-        android:fillColor="#FFF7DCE7"
-        android:pathData="M62,19v17h17z" />
-    <path
-        android:fillColor="#FFFFF8F1"
-        android:pathData="M41,49h27v4h-27zM41,59h27v4h-27zM41,69h11v4h-11z" />
-    <path
-        android:fillColor="#FFF7DCE7"
-        android:pathData="M57,68h11v12h-11z" />
+        android:fillColor="#FFFFAA70"
+        android:pathData="M77,24 C79,23 81,25 80,28 C74,45 68,64 58,76 C50,87 38,90 32,84 C27,79 31,71 37,70 C39,69 41,71 39,73 C35,76 35,80 39,81 C45,82 52,75 58,65 C65,53 69,39 75,27 C76,25 76,25 77,24 Z" />
 </vector>
