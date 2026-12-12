@@ -6,6 +6,7 @@ import android.net.Uri
 import android.provider.OpenableColumns
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.yellowdoc.app.data.file.ExcelDownloader
 import com.yellowdoc.app.data.model.GenerateResponse
 import com.yellowdoc.app.data.repo.YellowRepository
 import kotlinx.coroutines.Job
@@ -42,6 +43,7 @@ class ConvertViewModel(private val repository: YellowRepository) : ViewModel() {
         val progressLabel: String = PROGRESS_LABELS.first(),
         val result: GenerateResponse? = null,
         val downloading: Boolean = false,
+        val opening: Boolean = false,
         /** One-shot snackbar message; null when nothing to show. */
         val message: String? = null,
         val messageIsError: Boolean = false,
@@ -79,7 +81,7 @@ class ConvertViewModel(private val repository: YellowRepository) : ViewModel() {
 
         startProgressCycle()
         viewModelScope.launch {
-            _state.update { it.copy(phase = Phase.GENERATING) }
+            _state.update { it.copy(phase = Phase.GENERATING, result = null) }
             val outcome = repository.generateExcel(resolver, file.uri, excelName)
             stopProgressCycle()
             outcome.fold(
@@ -103,7 +105,7 @@ class ConvertViewModel(private val repository: YellowRepository) : ViewModel() {
 
     fun download(context: Context) {
         val fileName = _state.value.result?.file ?: return
-        if (_state.value.downloading) return
+        if (_state.value.downloading || _state.value.opening) return
         viewModelScope.launch {
             _state.update { it.copy(downloading = true) }
             val outcome = repository.downloadExcel(fileName, context)
@@ -121,6 +123,30 @@ class ConvertViewModel(private val repository: YellowRepository) : ViewModel() {
                         },
                     )
                 }
+            }
+        }
+    }
+
+    fun openWorkbook(context: Context) {
+        val current = _state.value
+        val result = current.result ?: return
+        val fileName = result.file ?: return
+        if (current.opening || current.downloading || current.phase != Phase.SUCCESS) return
+        viewModelScope.launch {
+            _state.update { it.copy(opening = true) }
+            val outcome = repository.workbookForOpening(fileName, context)
+            val stillCurrent = _state.value.result === result && _state.value.phase == Phase.SUCCESS
+            val error = if (stillCurrent) {
+                outcome.mapCatching { uri -> ExcelDownloader.open(context, uri) }.exceptionOrNull()
+            } else {
+                null
+            }
+            _state.update { state ->
+                state.copy(
+                    opening = false,
+                    message = error?.message ?: state.message,
+                    messageIsError = error != null || state.messageIsError,
+                )
             }
         }
     }

@@ -2,7 +2,7 @@
 
 A native Android client for the YellowDoc.ai FastAPI backend, built with **Kotlin + Jetpack Compose (Material 3)**.
 
-Light peach surfaces with burnt-orange and golden accents, a static matte red-orange-yellow hero, document illustrations, rounded action cards, a native splash screen, and restrained dive-style screen transitions.
+Near-black surfaces, grain-textured gradients, and warm orange, violet, mint, and blue accents carry across sign-in, account creation, and the document tools.
 
 ## Features
 

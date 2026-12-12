@@ -12,7 +12,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -24,6 +23,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.yellowdoc.app.core.AppConfig
+import com.yellowdoc.app.ui.components.GhostButton
 import com.yellowdoc.app.ui.components.PrimaryButton
 import com.yellowdoc.app.ui.components.SectionLabel
 import kotlinx.coroutines.launch
@@ -58,7 +58,7 @@ fun ServerSettingsSheet(
             Spacer(Modifier.height(8.dp))
             Text(
                 text = "Server address",
-                style = MaterialTheme.typography.titleLarge,
+                style = MaterialTheme.typography.headlineMedium,
                 color = MaterialTheme.colorScheme.onSurface,
             )
             Spacer(Modifier.height(6.dp))
@@ -79,7 +79,7 @@ fun ServerSettingsSheet(
                 },
                 label = { Text("Base URL") },
                 singleLine = true,
-                shape = RoundedCornerShape(14.dp),
+                shape = MaterialTheme.shapes.medium,
                 modifier = Modifier.fillMaxWidth(),
             )
 
@@ -99,7 +99,8 @@ fun ServerSettingsSheet(
 
             if (onTestConnection != null) {
                 Spacer(Modifier.height(12.dp))
-                OutlinedButton(
+                GhostButton(
+                    text = if (isTesting) "Testing connection…" else "Test connection",
                     onClick = {
                         scope.launch {
                             isTesting = true
@@ -121,9 +122,7 @@ fun ServerSettingsSheet(
                     },
                     enabled = !isTesting,
                     modifier = Modifier.fillMaxWidth(),
-                ) {
-                    Text(if (isTesting) "Testing connection…" else "Test connection")
-                }
+                )
                 connectionMessage?.let { message ->
                     Text(
                         text = message,
