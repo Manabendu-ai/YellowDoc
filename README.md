@@ -17,23 +17,29 @@ YellowDoc.ai automates the extraction, structuring, and analysis of complex fina
 
 ## Application Showcase
 
-Screens from the Android app:
+Screens from the Android app.
 
 <table>
   <tr>
-    <td align="center"><strong>Home dashboard</strong><br><img src="android/screenshots/home-dashboard.png" alt="YellowDoc Android home dashboard" width="220"></td>
-    <td align="center"><strong>Home & settings</strong><br><img src="android/screenshots/home-settings.png" alt="YellowDoc Android home screen and server settings" width="220"></td>
-    <td align="center"><strong>Choose a PDF</strong><br><img src="android/screenshots/pdf-picker.png" alt="PDF selection screen" width="220"></td>
+    <td align="center"><strong>Sign in</strong><br><img src="android/screenshots/sign-in.jpg" alt="YellowDoc sign-in screen with email and Google options" width="220"></td>
+    <td align="center"><strong>Create account</strong><br><img src="android/screenshots/create-account.jpg" alt="YellowDoc account creation form" width="220"></td>
+    <td align="center"><strong>Document studio</strong><br><img src="android/screenshots/document-studio.jpg" alt="YellowDoc home dashboard with PDF conversion and document chat" width="220"></td>
   </tr>
   <tr>
-    <td align="center"><strong>Processing</strong><br><img src="android/screenshots/processing.png" alt="Document conversion in progress" width="220"></td>
-    <td align="center"><strong>Workbook ready</strong><br><img src="android/screenshots/workbook-ready.png" alt="Generated workbook ready to download" width="220"></td>
-    <td align="center"><strong>Ask your documents</strong><br><img src="android/screenshots/chat-answer.png" alt="Document question and answer screen" width="220"></td>
+    <td align="center"><strong>Choose a PDF</strong><br><img src="android/screenshots/choose-pdf.jpg" alt="PDF picker and workbook name field" width="220"></td>
+    <td align="center"><strong>Converting a PDF</strong><br><img src="android/screenshots/conversion-progress.jpg" alt="PDF-to-Excel conversion in progress" width="220"></td>
+    <td align="center"><strong>Workbook ready</strong><br><img src="android/screenshots/open-workbook.jpg" alt="Generated workbook with Open workbook and Download Excel buttons" width="220"></td>
   </tr>
   <tr>
-    <td colspan="3" align="center"><strong>Answer details</strong><br><img src="android/screenshots/chat-details.png" alt="Expanded answer details and extracted totals" width="220"></td>
+    <td align="center"><strong>Ask your documents</strong><br><img src="android/screenshots/ask-documents.jpg" alt="Document chat with suggested invoice questions" width="220"></td>
+    <td align="center"><strong>Answer details</strong><br><img src="android/screenshots/expanded-answer.jpg" alt="Expanded answer with the invoice total and supporting details" width="220"></td>
+    <td align="center"><strong>Follow-up question</strong><br><img src="android/screenshots/follow-up-question.jpg" alt="Document chat showing a follow-up question and answer" width="220"></td>
   </tr>
 </table>
+
+### Android screen recording
+
+[Watch the YellowDoc Android demo (MP4, 1:23)](android/demo/yellowdoc-android-demo.mp4)
 
 ---
 
