@@ -352,4 +352,4 @@ for phone access.
 
 ## License & Maintenance
 
-YellowDoc.ai is developed and maintained for enterprise document processing and financial AI workflows. All rights reserved.
+YellowDoc.ai is developed and maintained By Manabemdu karfa. All Rights Reserved.
