@@ -16,6 +16,7 @@ import kotlinx.coroutines.withContext
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.MultipartBody
 import okhttp3.RequestBody.Companion.toRequestBody
+import okhttp3.ResponseBody
 
 /**
  * Single entry point for all server communication.
@@ -81,6 +82,12 @@ class YellowRepository(
      * saves it on device storage, returning a human readable location.
      */
     suspend fun downloadExcel(fileName: String, context: Context): Result<String> =
+        fetchWorkbook(fileName) { body -> ExcelDownloader.save(context, body, fileName) }
+
+    suspend fun workbookForOpening(fileName: String, context: Context): Result<Uri> =
+        fetchWorkbook(fileName) { body -> ExcelDownloader.cacheForOpening(context, body, fileName) }
+
+    private suspend fun <T> fetchWorkbook(fileName: String, save: suspend (ResponseBody) -> T): Result<T> =
         withContext(Dispatchers.IO) {
             runCatching {
                 val encoded = Uri.encode(fileName)
@@ -91,7 +98,7 @@ class YellowRepository(
                 }
                 val body = response.body()
                     ?: throw IllegalStateException("The server returned an empty file.")
-                ExcelDownloader.save(context, body, fileName)
+                body.use { save(it) }
             }
         }
 
