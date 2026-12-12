@@ -9,7 +9,6 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -26,10 +25,10 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.foundation.Image
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.Description
+import androidx.compose.material.icons.outlined.UploadFile
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -45,21 +44,22 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
-import com.yellowdoc.app.R
 import com.yellowdoc.app.core.AppContainer
 import com.yellowdoc.app.ui.components.GhostButton
 import com.yellowdoc.app.ui.components.LmCard
 import com.yellowdoc.app.ui.components.LmTopBar
 import com.yellowdoc.app.ui.components.PrimaryButton
 import com.yellowdoc.app.ui.components.SectionLabel
+import com.yellowdoc.app.ui.components.grainGradient
 
 @Composable
 fun ConvertScreen(
@@ -93,7 +93,7 @@ fun ConvertScreen(
     }
 
     Scaffold(
-        containerColor = MaterialTheme.colorScheme.background,
+        containerColor = Color.Transparent,
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         topBar = {
             LmTopBar(title = "PDF → Excel", onBack = onBack, subtitle = "Invoice · Receipt · Tax document")
@@ -205,9 +205,17 @@ fun ConvertScreen(
                                 )
                                 Spacer(Modifier.height(16.dp))
                                 PrimaryButton(
+                                    text = if (state.opening) "Opening workbook…" else "Open workbook",
+                                    onClick = { viewModel.openWorkbook(context) },
+                                    enabled = !state.downloading && result.file != null,
+                                    loading = state.opening,
+                                    modifier = Modifier.fillMaxWidth(),
+                                )
+                                Spacer(Modifier.height(8.dp))
+                                GhostButton(
                                     text = if (state.downloading) "Downloading…" else "Download Excel",
                                     onClick = { viewModel.download(context) },
-                                    loading = state.downloading,
+                                    enabled = !state.opening && !state.downloading && result.file != null,
                                     modifier = Modifier.fillMaxWidth(),
                                 )
                             }
@@ -227,24 +235,29 @@ private fun EmptyPickerCard(onClick: () -> Unit) {
         contentAlignment = Alignment.Center,
         modifier = Modifier
             .fillMaxWidth()
-            .height(220.dp)
-            .background(
-                color = MaterialTheme.colorScheme.surface,
-                shape = RoundedCornerShape(24.dp),
+            .clip(RoundedCornerShape(28.dp))
+            .grainGradient(
+                highlight = Color(0xFF609780),
+                midtone = Color(0xFF274E40),
+                base = Color(0xFF101815),
             )
-            .border(
-                width = 1.dp,
-                color = MaterialTheme.colorScheme.outlineVariant,
-                shape = RoundedCornerShape(24.dp),
-            )
-            .clickable(onClick = onClick),
+            .clickable(onClickLabel = "Browse PDFs", onClick = onClick)
+            .padding(horizontal = 18.dp, vertical = 28.dp),
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Image(
-                painter = painterResource(R.drawable.hero_documents),
-                contentDescription = "Illustration of a PDF being organized into a spreadsheet",
-                modifier = Modifier.size(width = 148.dp, height = 108.dp),
-            )
+            Box(
+                modifier = Modifier
+                    .size(70.dp)
+                    .background(Color(0xFFB9EFCE), CircleShape),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    imageVector = Icons.Outlined.UploadFile,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.background,
+                    modifier = Modifier.size(32.dp),
+                )
+            }
             Spacer(Modifier.height(6.dp))
             Text(
                 text = "Choose a PDF",
